@@ -81,6 +81,15 @@ aside.right{border-left:1px solid var(--line)}
   font-size:11px;color:var(--dim);line-height:1.5;
 }
 .sec.contact b{display:block;color:var(--txt);font-size:11.5px;margin-bottom:2px}
+.sec.contact a{color:var(--sky);text-decoration:none;font-weight:600}
+.sec.contact a:hover{text-decoration:underline}
+.sec.tips{padding-top:8px;padding-bottom:8px}
+.sec.tips h3{margin-bottom:3px}
+.quick{font-size:10.5px;line-height:1.35;color:var(--dim)}
+.quick div{display:flex;gap:6px;align-items:baseline}
+.quick b{flex:0 0 11px;color:var(--sky);font-size:9.5px}
+.quick span b{color:var(--txt);font-weight:600}
+.savenote{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-size:9.5px;line-height:1.2;color:var(--dim)}
 
 /* ---------- palette ---------- */
 .pal{display:flex;flex-direction:column;gap:5px}
@@ -101,7 +110,7 @@ aside.right{border-left:1px solid var(--line)}
 body.editing #cv{border-color:#39527a}
 body.editing .stage{background:radial-gradient(900px 600px at 50% 40%,#101a2b,#080b11)}
 body.editing #status,body.editing .grp.sysctl{opacity:.35;pointer-events:none}
-body.editing .sec.settings,body.editing .sec.devhint{display:none}
+body.editing .sec.settings,body.editing .sec.tips{display:none}
 
 #ghost{
   position:fixed;z-index:99;pointer-events:none;display:none;
@@ -131,6 +140,15 @@ body.editing .sec.settings,body.editing .sec.devhint{display:none}
 .devhead .ic{width:30px;height:30px;border-radius:7px;background:#0e1220;display:grid;place-items:center}
 .devhead b{font-size:13px}
 .devhead div small{color:var(--dim)}
+.devspec{margin:8px 0 10px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:#0e1220}
+.devspec .sr{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  font-size:11px;line-height:1.55}
+.devspec .sr span{color:var(--dim)}
+.devspec .sr b{font-weight:600;text-align:right}
+.devspec .note{color:var(--dim);font-size:10.5px;margin-top:4px;padding-top:4px;
+  border-top:1px solid var(--line);line-height:1.4}
+#ghost .gm{display:block;color:var(--dim);font-size:10px;font-weight:400;margin-top:2px;
+  white-space:nowrap}
 
 /* ---------- zones ---------- */
 #zones{
@@ -147,6 +165,36 @@ body.editing .sec.settings,body.editing .sec.devhint{display:none}
 .led.byp{background:var(--warn);box-shadow:0 0 7px var(--warn)}
 .zone .zn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zone .zt{color:var(--dim);font-size:9.5px;letter-spacing:.06em}
+
+/* ---------- partitions ---------- */
+#parts{display:flex;flex-direction:column;gap:6px}
+.part{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;cursor:pointer}
+.part.active{border-color:#3f7fa8;box-shadow:inset 0 0 0 1px #2b6f9355}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pname{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnameInput{
+  flex:1;min-width:0;background:#0e1220;border:1px solid #3f7fa8;border-radius:5px;
+  color:var(--txt);font:600 12px inherit;padding:2px 5px;
+}
+.pstate{font-size:9px;letter-spacing:.09em;font-weight:700;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:1px 6px;flex:0 0 auto}
+.pstate.on{color:var(--accent);border-color:#2f7d60;background:#13342a}
+.pstate.alarm{color:#ff9b9b;border-color:#8a3340;background:#35161b;animation:partpulse 1s infinite}
+@keyframes partpulse{50%{opacity:.45}}
+.pacts{display:flex;gap:4px;margin-top:6px}
+.pbtn{
+  flex:1;background:#0e1220;border:1px solid var(--line);border-radius:5px;
+  color:var(--dim);font-size:10.5px;font-weight:600;padding:3px 4px;
+}
+.pbtn:hover{color:var(--txt);border-color:#3d4868}
+.pdel{flex:0 0 22px;background:#26141a;border:1px solid #5c2733;border-radius:5px;
+  color:#ff9b9b;font-size:13px;line-height:1;padding:0}
+.zgrp{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#7f8aa6;
+  font-weight:700;padding:7px 5px 3px;border-bottom:1px solid #20283b;cursor:pointer}
+.zgrp:first-child{padding-top:1px}
+.zgrp.active{color:var(--sky)}
+.zgrp .pstate{font-size:8.5px;letter-spacing:.08em;padding:0 5px}
 
 /* ---------- log ---------- */
 #log{flex:1;overflow-y:auto;padding:8px 11px;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;min-height:120px}
@@ -200,9 +248,9 @@ kbd{background:#222a3e;border:1px solid #39425f;border-bottom-width:2px;border-r
   <div id="status" class="disarmed">DISARMED</div>
 
   <div class="grp sysctl">
-    <button class="btn" id="bDisarm">Disarm</button>
-    <button class="btn pri" id="bHome">Arm Home</button>
-    <button class="btn pri" id="bAway">Arm Away</button>
+    <button class="btn" id="bDisarm" title="Disarm every partition">Disarm</button>
+    <button class="btn pri" id="bHome" title="Arm the perimeter of every partition">Arm Home</button>
+    <button class="btn pri" id="bAway" title="Arm every partition fully">Arm Away</button>
   </div>
 
   <div class="grp sysctl">
@@ -220,6 +268,7 @@ kbd{background:#222a3e;border:1px solid #39425f;border-bottom-width:2px;border-r
   <div class="grp">
     <button class="btn" id="bCoverage">Coverage</button>
     <button class="btn on" id="bCones">Cones</button>
+    <button class="btn danger" id="bPanic" title="Press an installed panic button (P)">🚨 Panic</button>
     <button class="btn" id="bMute">🔊</button>
     <button class="btn" id="bEdit">Blueprint</button>
     <button class="btn" id="bPreset">Preset</button>
@@ -239,15 +288,23 @@ kbd{background:#222a3e;border:1px solid #39425f;border-bottom-width:2px;border-r
       <div class="row"><span class="k">Entry delay</span><input type="range" id="sEntry" min="0" max="60" step="5"><b id="vEntry">30s</b></div>
       <div class="row"><span class="k">Exit delay</span><input type="range" id="sExit" min="0" max="120" step="10"><b id="vExit">60s</b></div>
     </div>
-    <div class="sec devhint" style="border:0;color:var(--dim);font-size:11px">
-      Drag a device onto the floor plan.<br>
-      Contacts snap to doors &amp; windows.<br>
-      Drag a placed device off the plan to delete it.
+    <div class="sec tips">
+      <h3>Quick start</h3>
+      <div class="quick">
+        <div><b>1</b><span>Add a <b>Control Panel</b>.</span></div>
+        <div><b>2</b><span>Fit <b>Contacts</b> to doors and windows.</span></div>
+        <div><b>3</b><span>Arm, then <b>Run</b> a scenario.</span></div>
+      </div>
+      <div class="savenote">Saves automatically in this browser.</div>
     </div>
     <div class="sec contact">
       <b>Bugs / feedback / requests?</b>
       Message me here:<br>
       pedrockstp@gmail.com
+      <div style="margin-top:8px">
+        <b>YouTube channel</b>
+        <a href="https://www.youtube.com/@pedrockstp" target="_blank" rel="noopener">Pedro Teixeira Pinheiro @pedrockstp</a>
+      </div>
     </div>
   </aside>
 
@@ -260,6 +317,14 @@ kbd{background:#222a3e;border:1px solid #39425f;border-bottom-width:2px;border-r
     <div class="sec">
       <h3>Inspector</h3>
       <div id="insp"><div class="empty">No device selected.</div></div>
+    </div>
+    <div class="sec">
+      <h3>Partitions <span id="pcount">1</span></h3>
+      <div id="parts"></div>
+      <div style="color:var(--dim);font-size:10.5px;margin-top:7px;line-height:1.45">
+        Arm each area on its own, or use the header buttons for the whole system.
+        Click a name to rename it; new devices join the highlighted partition.
+      </div>
     </div>
     <div class="sec">
       <h3>Zones <span id="zcount">0</span></h3>
@@ -304,7 +369,9 @@ const uid = (()=>{let n=0;return p=>p+(++n)})();
 
 // o:'h' => the gap runs along X (the wall is horizontal); o:'v' => along Y
 const DEFAULT_PLAN = {
-  name: 'Default house',
+  name: 'House',
+  kind: 'home',
+  partName: 'House',
   rooms: [
     {id:'living', name:'Living Room',     x:40,  y:40,  w:420, h:340},
     {id:'kitchen',name:'Kitchen',         x:460, y:40,  w:240, h:340},
@@ -354,6 +421,162 @@ const DEFAULT_PLAN = {
     {id:'pet',    name:'Pet roams (false alarm test)', kind:'pet'},
     {id:'fire',   name:'Kitchen fire',                 kind:'fire', room:'kitchen'},
   ],
+};
+
+/* Ready-made locations. Every one is just a plan: rooms, doors and windows.
+   The scenario list is generated from the layout unless a template ships its
+   own. House is the default plan above; the others are marked as custom plans
+   when loaded so they save with your devices. */
+const LOCATIONS = {
+  house: DEFAULT_PLAN,
+
+  warehouse: {
+    name: 'Warehouse', kind: 'commercial', partName: 'Warehouse',
+    rooms: [
+      {id:'wh_main',  name:'Warehouse Floor', x:40,  y:40,  w:760, h:520},
+      {id:'wh_off',   name:'Office',          x:800, y:40,  w:160, h:240},
+      {id:'wh_staff', name:'Staff Room',      x:800, y:280, w:160, h:280},
+      {id:'wh_dock',  name:'Loading Dock',    x:40,  y:560, w:920, h:100},
+    ],
+    doors: [
+      {id:'wh_roll',    name:'Roller Door',       x:400, y:660, o:'h', w:200},
+      {id:'wh_staff',   name:'Staff Door',        x:960, y:480, o:'v', w:70},
+      {id:'wh_side',    name:'Side Door',         x:40,  y:220, o:'v', w:80},
+      {id:'wh_off',     name:'Office Door',       x:800, y:140, o:'v', w:80},
+      {id:'wh_staffInt',name:'Staff Room Door',   x:800, y:420, o:'v', w:80},
+      {id:'wh_dock',    name:'Dock Door',         x:200, y:560, o:'h', w:100},
+      {id:'wh_dock2',   name:'Dock Staff Door',   x:880, y:560, o:'h', w:80},
+    ],
+    windows: [
+      {id:'wh_winN', name:'Warehouse Window', x:280, y:40,  o:'h', w:120},
+      {id:'wh_winO', name:'Office Window',    x:960, y:140, o:'v', w:100},
+    ],
+    scenarios: null,
+  },
+
+  museum: {
+    name: 'Museum', kind: 'commercial', partName: 'Museum',
+    rooms: [
+      {id:'mu_lobby', name:'Entrance Lobby', x:40,  y:40,  w:920, h:140},
+      {id:'mu_hall',  name:'Main Hall',      x:40,  y:180, w:920, h:160},
+      {id:'mu_galA',  name:'Gallery A',      x:40,  y:340, w:300, h:300},
+      {id:'mu_galB',  name:'Gallery B',      x:340, y:340, w:300, h:300},
+      {id:'mu_galC',  name:'Gallery C',      x:640, y:340, w:320, h:300},
+    ],
+    doors: [
+      {id:'mu_entry',  name:'Main Entrance',      x:500, y:40,  o:'h', w:120},
+      {id:'mu_hallW',  name:'Lobby Door W',       x:300, y:180, o:'h', w:100},
+      {id:'mu_hallE',  name:'Lobby Door E',       x:700, y:180, o:'h', w:100},
+      {id:'mu_galA',   name:'Gallery A Door',     x:190, y:340, o:'h', w:90},
+      {id:'mu_galB',   name:'Gallery B Door',     x:490, y:340, o:'h', w:90},
+      {id:'mu_galC',   name:'Gallery C Door',     x:800, y:340, o:'h', w:90},
+      {id:'mu_archAB', name:'Gallery A-B Archway',x:340, y:490, o:'v', w:120, arch:true},
+      {id:'mu_archBC', name:'Gallery B-C Archway',x:640, y:490, o:'v', w:120, arch:true},
+    ],
+    windows: [
+      {id:'mu_w1', name:'Lobby Window W',      x:180, y:40,  o:'h', w:100},
+      {id:'mu_w2', name:'Lobby Window E',      x:820, y:40,  o:'h', w:100},
+      {id:'mu_w3', name:'Gallery A Window S',  x:180, y:640, o:'h', w:100},
+      {id:'mu_w4', name:'Gallery B Window S',  x:490, y:640, o:'h', w:100},
+      {id:'mu_w5', name:'Gallery C Window S',  x:800, y:640, o:'h', w:110},
+      {id:'mu_w6', name:'Gallery A Window W',  x:40,  y:470, o:'v', w:100},
+      {id:'mu_w7', name:'Gallery C Window E',  x:960, y:500, o:'v', w:100},
+    ],
+    scenarios: null,
+  },
+
+  hospital: {
+    name: 'Hospital', kind: 'commercial', partName: 'Hospital',
+    rooms: [
+      {id:'ho_rec',   name:'Reception',    x:40,  y:40,  w:300, h:160},
+      {id:'ho_wait',  name:'Waiting Room', x:340, y:40,  w:300, h:160},
+      {id:'ho_clinic',name:'Clinic',       x:640, y:40,  w:320, h:160},
+      {id:'ho_corr',  name:'Corridor',     x:40,  y:200, w:920, h:100},
+      {id:'ho_wardA', name:'Ward A',       x:40,  y:300, w:300, h:300},
+      {id:'ho_wardB', name:'Ward B',       x:340, y:300, w:300, h:300},
+      {id:'ho_wardC', name:'Ward C',       x:640, y:300, w:320, h:300},
+    ],
+    doors: [
+      {id:'ho_entry',  name:'Ambulance Entrance', x:190, y:40,  o:'h', w:120},
+      {id:'ho_rec',    name:'Reception Door',     x:180, y:200, o:'h', w:90},
+      {id:'ho_wait',   name:'Waiting Door',       x:490, y:200, o:'h', w:90},
+      {id:'ho_clinic', name:'Clinic Door',        x:800, y:200, o:'h', w:90},
+      {id:'ho_wardA',  name:'Ward A Door',        x:180, y:300, o:'h', w:90},
+      {id:'ho_wardB',  name:'Ward B Door',        x:490, y:300, o:'h', w:90},
+      {id:'ho_wardC',  name:'Ward C Door',        x:800, y:300, o:'h', w:90},
+      {id:'ho_wab',    name:'Ward A-B Door',      x:340, y:450, o:'v', w:90},
+      {id:'ho_wbc',    name:'Ward B-C Door',      x:640, y:450, o:'v', w:90},
+    ],
+    windows: [
+      {id:'ho_w1', name:'Waiting Window',    x:490, y:40,  o:'h', w:100},
+      {id:'ho_w2', name:'Clinic Window',     x:960, y:120, o:'v', w:80},
+      {id:'ho_w3', name:'Ward A Window S',   x:190, y:600, o:'h', w:100},
+      {id:'ho_w4', name:'Ward B Window S',   x:490, y:600, o:'h', w:100},
+      {id:'ho_w5', name:'Ward C Window S',   x:800, y:600, o:'h', w:100},
+      {id:'ho_w6', name:'Ward A Window W',   x:40,  y:450, o:'v', w:100},
+      {id:'ho_w7', name:'Ward C Window E',   x:960, y:450, o:'v', w:100},
+    ],
+    scenarios: null,
+  },
+
+  office: {
+    name: 'Office', kind: 'commercial', partName: 'Office',
+    rooms: [
+      {id:'of_rec',    name:'Reception',    x:40,  y:40,  w:280, h:180},
+      {id:'of_open',   name:'Open Office',  x:320, y:40,  w:640, h:400},
+      {id:'of_meet',   name:'Meeting Room', x:40,  y:220, w:280, h:220},
+      {id:'of_break',  name:'Break Room',   x:40,  y:440, w:280, h:200},
+      {id:'of_server', name:'Server Room',  x:320, y:440, w:240, h:200},
+      {id:'of_store',  name:'Storage',      x:560, y:440, w:400, h:200},
+    ],
+    doors: [
+      {id:'of_front',      name:'Front Door',           x:180, y:40,  o:'h', w:110},
+      {id:'of_recOpen',    name:'Reception Door',       x:320, y:130, o:'v', w:80},
+      {id:'of_recMeet',    name:'Meeting Door',         x:180, y:220, o:'h', w:80},
+      {id:'of_meetOpen',   name:'Meeting Room Door',    x:320, y:330, o:'v', w:80},
+      {id:'of_meetBreak',  name:'Break Room Door',      x:180, y:440, o:'h', w:80},
+      {id:'of_openServer', name:'Server Room Door',     x:440, y:440, o:'h', w:80},
+      {id:'of_openStore',  name:'Storage Door',         x:760, y:440, o:'h', w:80},
+      {id:'of_breakServer',name:'Break Room Back Door', x:320, y:540, o:'v', w:80},
+      {id:'of_serverStore',name:'Server-Storage Door',  x:560, y:540, o:'v', w:80},
+    ],
+    windows: [
+      {id:'of_w1', name:'Open Office Window N1', x:500, y:40,  o:'h', w:140},
+      {id:'of_w2', name:'Open Office Window N2', x:800, y:40,  o:'h', w:100},
+      {id:'of_w3', name:'Open Office Window E',  x:960, y:240, o:'v', w:100},
+      {id:'of_w4', name:'Break Room Window',     x:180, y:640, o:'h', w:100},
+      {id:'of_w5', name:'Server Room Window',    x:440, y:640, o:'h', w:80},
+      {id:'of_w6', name:'Storage Window',        x:760, y:640, o:'h', w:100},
+    ],
+    scenarios: null,
+  },
+
+  store: {
+    name: 'Store', kind: 'commercial', partName: 'Store',
+    rooms: [
+      {id:'st_shop',   name:'Sales Floor', x:40,  y:40,  w:680, h:460},
+      {id:'st_stock',  name:'Stockroom',   x:720, y:40,  w:240, h:300},
+      {id:'st_office', name:'Store Office',x:720, y:340, w:240, h:160},
+      {id:'st_back',   name:'Back Hall',   x:40,  y:500, w:920, h:160},
+    ],
+    doors: [
+      {id:'st_front',      name:'Front Door',        x:380, y:40,  o:'h', w:140},
+      {id:'st_shopStock',  name:'Stockroom Door',    x:720, y:180, o:'v', w:90},
+      {id:'st_shopOffice', name:'Office Door',       x:720, y:420, o:'v', w:80},
+      {id:'st_stockOffice',name:'Stock-Office Door', x:840, y:340, o:'h', w:80},
+      {id:'st_shopBack',   name:'Back Hall Door',    x:300, y:500, o:'h', w:110},
+      {id:'st_officeBack', name:'Office Back Door',  x:840, y:500, o:'h', w:80},
+      {id:'st_rear',       name:'Rear Exit',         x:800, y:660, o:'h', w:100},
+    ],
+    windows: [
+      {id:'st_w1', name:'Shop Window N1',   x:160, y:40,  o:'h', w:120},
+      {id:'st_w2', name:'Shop Window N2',   x:600, y:40,  o:'h', w:100},
+      {id:'st_w3', name:'Stockroom Window', x:960, y:160, o:'v', w:80},
+      {id:'st_w4', name:'Office Window',    x:960, y:420, o:'v', w:80},
+      {id:'st_w5', name:'Back Hall Window', x:300, y:660, o:'h', w:120},
+    ],
+    scenarios: null,
+  },
 };
 
 let PLAN = null;
@@ -589,10 +812,8 @@ const CATALOG = {
             desc:'The brain. Required before the system can be armed.'},
   keypad:  {name:'Keypad',         price:59,  color:'#a5b4fc', place:'room',
             desc:'Arm / disarm point. Put it by the entry door.'},
-  doorC:   {name:'Door Contact',   price:25,  color:'#34d399', place:'door', zone:'PERIM',
-            desc:'Magnetic reed switch. Trips when the door opens.'},
-  winC:    {name:'Window Contact', price:25,  color:'#22d3ee', place:'window', zone:'PERIM',
-            desc:'Trips when the window opens or is smashed.'},
+  contact: {name:'Contact',        price:25,  color:'#34d399', place:'opening', zone:'PERIM',
+            desc:'Reed switch for a door or window. Trips when it opens or is smashed.'},
   motion:  {name:'Motion (PIR)',   price:45,  color:'#fbbf24', place:'room', zone:'INTERIOR',
             range:210, fov:95, desc:'Passive infrared. Needs line of sight.'},
   glass:   {name:'Glass Break',    price:55,  color:'#f472b6', place:'room', zone:'PERIM',
@@ -603,8 +824,25 @@ const CATALOG = {
             desc:'Makes the noise. Without one an alarm is silent.'},
   smoke:   {name:'Smoke Detector', price:49,  color:'#fb923c', place:'room', zone:'H24',
             range:250, fov:360, desc:'24-hour zone — fires even when disarmed.'},
+  panic:   {name:'Panic Button',   price:35,  color:'#ef4444', place:'room', zone:'H24',
+            desc:'Manual hold-up button. Pressing it alarms immediately, armed or not.'},
 };
-const ORDER = ['panel','keypad','doorC','winC','motion','glass','camera','siren','smoke'];
+const ORDER = ['panel','keypad','contact','motion','glass','camera','siren','smoke','panic'];
+
+/* How each device talks to the panel. Shown in the inspector and while dragging,
+   so the wiring detail is visible without hunting through a datasheet. */
+const DEVICE_SPECS = {
+  panel:   {loop:'Class B',    note:'Supervised zones with end-of-line resistors', response:'—',      listing:'ULC'},
+  keypad:  {loop:'Bus',        note:'Encrypted keypad bus',                         response:'—',      listing:'ULC'},
+  contact: {loop:'EOL',        note:'Single 2.2 kΩ end-of-line resistor',           response:'<300 ms', listing:'ULC'},
+  motion:  {loop:'DEOL',       note:'Dual 2.2 kΩ end-of-line resistors',            response:'2.5 s',   listing:'ULC'},
+  glass:   {loop:'EOL',        note:'Single 2.2 kΩ end-of-line resistor',           response:'<1 s',    listing:'ULC'},
+  camera:  {loop:'IP',         note:'Network device — no alarm loop',               response:'—',      listing:'ULC'},
+  siren:   {loop:'Supervised', note:'Polarised, supervised output',                 response:'—',      listing:'ULC'},
+  smoke:   {loop:'EOL',        note:'Single 2.2 kΩ end-of-line resistor',           response:'<1 s',    listing:'ULC'},
+  panic:   {loop:'DEOL',       note:'Dual 2.2 kΩ end-of-line resistors, normally open', response:'<300 ms', listing:'ULC'},
+};
+const specOf = t => DEVICE_SPECS[t] || {loop:'—', note:'', response:'—', listing:'—'};
 
 /* ------------------------------------------------------------
    4. State
@@ -618,6 +856,11 @@ const S = {
   countdown: 0,
   clock: 0,
   entryDelay: 30, exitDelay: 60,
+  // A partition is a separately armable area (House, Garage, Shed…). Devices
+  // with a zone belong to one; the panel, keypad and siren are system-wide.
+  parts: [{id:'p1', name:'House', mode:'DISARMED', armMode:null,
+           countdown:0, alarm:false, alarmT:0, dispatched:false}],
+  activePart: 'p1',
   showCoverage:false, showCones:true, muted:false,
   edit: {on:false, tool:'select', sel:null, drag:null, hover:null},
   sim: {running:false, paused:false, speed:1, actors:[], fire:null, t:0, scenario:null,
@@ -677,9 +920,10 @@ function makeDevice(type, x, y, attach){
     range: c.range || 0,
     fov: c.fov || 0,
     zone: c.zone || null,
-    bypassed:false, chime: type==='doorC'||type==='winC',
+    bypassed:false, chime: type==='contact',
     petImmune: type==='motion',
     aiDetect: false,
+    part: S.activePart || (S.parts[0] && S.parts[0].id) || 'p1',
     attachedTo: attach || null,
     tripped:false, hold:0, cool:0, seeing:false, name:null,
   };
@@ -700,14 +944,16 @@ function validatePlacement(type, x, y, ignoreId){
   if (c.max && countOf(type) >= c.max && !ignoreId)
     return {ok:false, why:`Only ${c.max} ${c.name} allowed`};
 
-  if (c.place === 'door' || c.place === 'window'){
-    const pool = c.place === 'door' ? DOORS.filter(d=>!d.arch) : WINDOWS;
+  if (c.place === 'door' || c.place === 'window' || c.place === 'opening'){
+    const pool = c.place === 'door'   ? DOORS.filter(d=>!d.arch)
+               : c.place === 'window' ? WINDOWS
+               : [...DOORS.filter(d=>!d.arch), ...WINDOWS];
     let best = null, bd = 60;
     for (const o of pool){
       const d = dist(x,y,o.x,o.y);
       if (d < bd){ bd = d; best = o; }
     }
-    if (!best) return {ok:false, why:`Drop onto a ${c.place}`};
+    if (!best) return {ok:false, why:c.place==='opening' ? 'Drop onto a door or window' : `Drop onto a ${c.place}`};
     const taken = S.devices.find(d=>d.attachedTo===best.id && d.id!==ignoreId);
     if (taken) return {ok:false, why:`${best.name} already covered`};
     return {ok:true, x:best.x, y:best.y, attach:best.id, label:best.name};
@@ -741,7 +987,7 @@ function placeDevice(type, x, y){
   const d = makeDevice(type, v.x, v.y, v.attach);
   if (d.fov && d.fov < 359) d.angle = defaultAim(v.x, v.y);
   // entry/exit default for the front door & garage internal door
-  if (type==='doorC' && (v.attach==='d_front' || v.attach==='d_gar')) d.zone = 'ENTRY';
+  if (type==='contact' && (v.attach==='d_front' || v.attach==='d_gar')) d.zone = 'ENTRY';
   S.devices.push(d);
   S.sel = d.id;
   addLog(`Installed ${CATALOG[type].name} — ${v.label}`, 'ok');
@@ -795,52 +1041,127 @@ function coverage(){
    8. Arming / alarm logic
    ------------------------------------------------------------ */
 function openFaults(){
-  return S.devices.filter(d=>(d.type==='doorC'||d.type==='winC') && !d.bypassed &&
+  return S.devices.filter(d=>d.type==='contact' && !d.bypassed &&
     byId(d.attachedTo) && (byId(d.attachedTo).open || byId(d.attachedTo).broken));
 }
-function arm(mode){
+
+/* ---- partitions ----------------------------------------------------------
+   Every zone belongs to a partition. Each partition is armed and disarmed on
+   its own, with its own countdown and alarm, exactly like a multi-area panel.
+   S.mode / S.alarm are kept as an aggregate so the rest of the app (status
+   line, siren, reports) still has one global answer.
+   ------------------------------------------------------------------------ */
+const partById = id => S.parts.find(p=>p.id===id);
+const partOf = d => partById(d.part) || S.parts[0];
+const escHtml = s => String(s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function syncGlobals(){
+  const alarm = S.parts.find(p=>p.alarm);
+  S.alarm = !!alarm;
+  S.alarmT = alarm ? alarm.alarmT : 0;
+  S.dispatched = alarm ? alarm.dispatched : false;
+  const entry = S.parts.find(p=>p.mode==='ENTRY');
+  const exit  = S.parts.find(p=>p.mode==='EXIT');
+  const armed = S.parts.find(p=>p.mode==='ARMED');
+  const cur = entry || exit || armed;
+  S.mode = cur ? cur.mode : 'DISARMED';
+  S.armMode = cur ? cur.armMode : null;
+  S.countdown = entry ? entry.countdown : exit ? exit.countdown : 0;
+}
+const partsLabel = targets => targets.length === 1 ? targets[0].name : 'all partitions';
+
+function arm(mode, partIds){
   if (S.edit.on){ flash('Finish the blueprint first'); return; }
   if (!hasPanel()){ flash('Install a Control Panel first'); addLog('Cannot arm — no control panel','warn'); return; }
-  if (!S.devices.some(d=>['doorC','winC','motion','glass'].includes(d.type))){
+  if (!S.devices.some(d=>['contact','motion','glass'].includes(d.type))){
     flash('No sensors installed'); addLog('Cannot arm — no sensors','warn'); return;
   }
-  const f = openFaults();
+  const targets = partIds ? S.parts.filter(p=>partIds.includes(p.id)) : S.parts;
+  if (!targets.length){ flash('No partition to arm'); return; }
+  const f = openFaults().filter(d=>targets.includes(partOf(d)));
   if (f.length){
     addLog(`Not ready to arm — ${f.map(devName).join(', ')} open`,'warn');
     flash(`Not ready: ${devName(f[0])} open`); return;
   }
-  S.armMode = mode;
-  if (S.exitDelay > 0){
-    S.mode='EXIT'; S.countdown = S.exitDelay;
-    addLog(`Arming ${mode.toUpperCase()} — exit delay ${S.exitDelay}s`,'info');
-  } else {
-    S.mode='ARMED'; addLog(`Armed ${mode.toUpperCase()}`,'ok');
+  for (const p of targets){
+    p.armMode = mode;
+    p.alarm = false; p.alarmT = 0; p.dispatched = false;
+    if (S.exitDelay > 0){ p.mode='EXIT'; p.countdown = S.exitDelay; }
+    else p.mode='ARMED';
   }
+  syncGlobals();
+  const who = partsLabel(targets);
+  if (S.exitDelay > 0){
+    addLog(`Arming ${mode.toUpperCase()} — ${who}, exit delay ${S.exitDelay}s`,'info');
+  } else addLog(`Armed ${mode.toUpperCase()} — ${who}`,'ok');
   Audio_.blip(660,.1); setTimeout(()=>Audio_.blip(990,.12),120);
-  renderStatus();
+  renderStatus(); renderParts(); renderZones();
 }
-function disarm(byWhom='keypad'){
-  const wasAlarm = S.alarm;
-  S.mode='DISARMED'; S.armMode=null; S.countdown=0;
-  S.alarm=false; S.alarmT=0; S.dispatched=false;
-  Audio_.sirenOff();
-  addLog(wasAlarm ? `Alarm cancelled — disarmed by ${byWhom}` : `Disarmed by ${byWhom}`, 'ok');
+function disarm(byWhom='keypad', partIds){
+  const targets = partIds ? S.parts.filter(p=>partIds.includes(p.id)) : S.parts;
+  const wasAlarm = targets.some(p=>p.alarm);
+  for (const p of targets){
+    p.mode='DISARMED'; p.armMode=null; p.countdown=0;
+    p.alarm=false; p.alarmT=0; p.dispatched=false;
+  }
+  syncGlobals();
+  if (!S.alarm) Audio_.sirenOff();
+  const who = targets.length === 1 ? ` (${targets[0].name})` : '';
+  addLog(wasAlarm ? `Alarm cancelled — disarmed by ${byWhom}${who}` : `Disarmed by ${byWhom}${who}`, 'ok');
   Audio_.blip(990,.1); setTimeout(()=>Audio_.blip(660,.14),110);
-  renderStatus();
+  renderStatus(); renderParts(); renderZones();
 }
-function triggerAlarm(reason){
-  if (S.alarm) return;
-  S.alarm = true; S.alarmT = 0; S.dispatched = false;
+function triggerAlarm(reason, part){
+  const p = part || S.parts.find(x=>x.alarm || x.mode==='ARMED' || x.mode==='ENTRY' || x.mode==='EXIT') || S.parts[0];
+  if (!p || p.alarm) return;
+  p.alarm = true; p.alarmT = 0; p.dispatched = false;
   if (S.sim.alarmT===null && S.sim.running) S.sim.alarmT = S.sim.t;
-  addLog(`*** ALARM *** ${reason}`,'alarm');
+  addLog(`*** ALARM *** ${reason}${S.parts.length>1 ? ' — '+p.name : ''}`,'alarm');
   if (S.devices.some(d=>d.type==='siren')) Audio_.sirenOn();
   else addLog('No siren installed — the alarm is silent','warn');
-  renderStatus();
+  syncGlobals(); renderStatus(); renderParts(); renderZones();
+}
+
+/** A physical hold-up button: manual, instant, and live 24 hours a day. */
+function pressPanic(d, from='button'){
+  if (!d || d.type !== 'panic') return;
+  const p = partOf(d);
+  const label = devName(d);
+  if (d.bypassed){
+    addLog(`${label} is bypassed — press ignored`,'warn');
+    flash('Panic button is bypassed');
+    return;
+  }
+  d.hold = 1.4;
+  d.tripped = true;
+  Audio_.init();
+  Audio_.blip(1250,.1,'square',.1); setTimeout(()=>Audio_.blip(780,.16,'square',.1),110);
+  if (S.sim.detectT === null && S.sim.running) S.sim.detectT = S.sim.t;
+  if (p.alarm){
+    addLog(`Panic pressed again — ${label}`,'alarm');
+  } else {
+    addLog(`${label} pressed${from==='header'?' at the panel':''}`,'alarm');
+    triggerAlarm(`${label} pressed`, p);
+  }
+  renderZones();
+}
+function pressAnyPanic(){
+  const all = S.devices.filter(d=>d.type==='panic');
+  const buttons = all.filter(d=>!d.bypassed);
+  if (!buttons.length){
+    flash(all.length ? 'Every panic button is bypassed' : 'Install a Panic Button first');
+    addLog(all.length ? 'Panic button is bypassed' : 'No panic button installed','warn');
+    return;
+  }
+  const d = buttons.find(x=>!partOf(x).alarm) || buttons[0];
+  if (!S.edit.on){ S.sel = d.id; renderInspector(); }
+  pressPanic(d, 'header');
 }
 function zoneActive(d){
   if (d.zone === 'H24') return true;
-  if (S.mode !== 'ARMED' && S.mode !== 'ENTRY') return false;
-  if (S.armMode === 'home' && d.zone === 'INTERIOR') return false;
+  const p = partOf(d);
+  if (p.mode !== 'ARMED' && p.mode !== 'ENTRY') return false;
+  if (p.armMode === 'home' && d.zone === 'INTERIOR') return false;
   return true;
 }
 function onTrip(d){
@@ -849,34 +1170,37 @@ function onTrip(d){
 
   if (d.bypassed){ addLog(`${label} tripped (bypassed)`,'warn'); return; }
 
+  const p = partOf(d);
+
   if (d.zone === 'H24'){
     addLog(`${label} — 24-hour zone activated`,'alarm');
-    triggerAlarm(`${label}`); return;
+    triggerAlarm(`${label}`, p); return;
   }
-  if (S.mode === 'DISARMED'){
+  if (p.mode === 'DISARMED'){
     if (d.chime){ Audio_.chime(); addLog(`${label} — chime`,'info'); }
-    else addLog(`${label} activity (system disarmed)`,'info');
+    else addLog(`${label} activity (${p.name} disarmed)`,'info');
     return;
   }
-  if (S.mode === 'EXIT'){ addLog(`${label} — ignored during exit delay`,'info'); return; }
-  if (!zoneActive(d)){ addLog(`${label} — zone not active in ARM ${S.armMode.toUpperCase()}`,'info'); return; }
-  if (S.alarm){ addLog(`${label} tripped`,'alarm'); return; }
+  if (p.mode === 'EXIT'){ addLog(`${label} — ignored during exit delay`,'info'); return; }
+  if (!zoneActive(d)){ addLog(`${label} — zone not active in ARM ${String(p.armMode||'').toUpperCase()}`,'info'); return; }
+  if (p.alarm){ addLog(`${label} tripped`,'alarm'); return; }
 
   if (S.sim.detectT === null && S.sim.running) S.sim.detectT = S.sim.t;
 
   if (d.zone === 'ENTRY'){
-    if (S.mode !== 'ENTRY'){
-      S.mode='ENTRY'; S.countdown = S.entryDelay;
+    if (p.mode !== 'ENTRY'){
+      p.mode='ENTRY'; p.countdown = S.entryDelay; syncGlobals();
       addLog(`${label} opened — entry delay ${S.entryDelay}s`,'warn');
-      if (S.entryDelay === 0) triggerAlarm(label);
+      renderParts();
+      if (S.entryDelay === 0) triggerAlarm(label, p);
     }
   } else if (d.zone === 'INTERIOR'){
-    if (S.mode === 'ENTRY'){ addLog(`${label} — follower, entry delay running`,'warn'); }
-    else { addLog(`${label} detected movement`,'warn'); triggerAlarm(label); }
+    if (p.mode === 'ENTRY'){ addLog(`${label} — follower, entry delay running`,'warn'); }
+    else { addLog(`${label} detected movement`,'warn'); triggerAlarm(label, p); }
   } else { // PERIM
-    addLog(`${label} violated`,'warn'); triggerAlarm(label);
+    addLog(`${label} violated`,'warn'); triggerAlarm(label, p);
   }
-  renderStatus();
+  renderStatus(); renderZones();
 }
 
 /* ------------------------------------------------------------
@@ -888,7 +1212,7 @@ function sensorsTick(dt){
     let trip = false;
     const c = CATALOG[d.type];
 
-    if (d.type==='doorC' || d.type==='winC'){
+    if (d.type==='contact'){
       const o = byId(d.attachedTo);
       trip = !!o && (o.open || o.broken);
     }
@@ -939,32 +1263,67 @@ function bfs(from, to){
   }
   return null;
 }
-function pathFromOutside(entry, targetRoom){
-  const inner = entry.b;
-  const n = outward(entry);
-  const pts = [
-    {x: entry.x + n.x*85, y: entry.y + n.y*85, outside:true},
-    {x: entry.x, y: entry.y, opening: entry},
-    {x: roomCx(roomById(inner)), y: roomCy(roomById(inner))},
-  ];
-  const steps = bfs(inner, targetRoom) || [];
-  for (const s of steps){
-    pts.push({x:s.door.x, y:s.door.y, opening:s.door});
-    const r = roomById(s.room);
-    pts.push({x: roomCx(r), y: roomCy(r)});
+/** A random point well inside a room, so actors do not always walk centre to centre. */
+function spotInRoom(r){
+  const padX = Math.min(30, r.w*0.22), padY = Math.min(30, r.h*0.22);
+  return {
+    x: r.x + padX + Math.random()*(r.w - padX*2),
+    y: r.y + padY + Math.random()*(r.h - padY*2),
+  };
+}
+function detourCount(min, max){
+  const cap = Math.max(0, ROOMS.length - 2);
+  const hi = Math.min(max, cap), lo = Math.min(min, hi);
+  return lo + Math.floor(Math.random()*(hi-lo+1));
+}
+/** Pick a random walk through connected rooms, then finish at targetRoom. */
+function randomRoomWalk(startRoom, targetRoom, detours){
+  const seq = [startRoom], seen = new Set(seq);
+  let cur = startRoom;
+  for (let n=0;n<detours;n++){
+    const links = (ADJ[cur]||[]).map(e=>e.to).filter(id=>roomById(id));
+    if (!links.length) break;
+    const back = seq.length>1 ? seq[seq.length-2] : null;
+    // never take a detour *through* the target — it should be the last room
+    let pool = links.filter(id=>id!==back && id!==targetRoom);
+    if (!pool.length) pool = links.filter(id=>id!==targetRoom);
+    if (!pool.length) break;
+    const fresh = pool.filter(id=>!seen.has(id));
+    const pick = fresh.length && Math.random()<0.75 ? fresh : pool;
+    cur = pick[Math.floor(Math.random()*pick.length)];
+    seen.add(cur); seq.push(cur);
+  }
+  if (targetRoom && cur !== targetRoom && roomById(targetRoom)) seq.push(targetRoom);
+  return seq;
+}
+/** Turn a room sequence into walkable points, always through real doors. */
+function pointsThroughRooms(roomSeq){
+  const pts = [];
+  let cur = null;
+  for (const roomId of roomSeq){
+    if (cur === null) pts.push(spotInRoom(roomById(roomId)));
+    else {
+      for (const s of (bfs(cur, roomId) || [])){
+        pts.push({x:s.door.x, y:s.door.y, opening:s.door});
+        pts.push(spotInRoom(roomById(s.room)));
+      }
+    }
+    cur = roomId;
   }
   return pts;
 }
+function pathFromOutside(entry, targetRoom, detours){
+  const inner = entry.b;
+  const n = outward(entry);
+  return [
+    {x: entry.x + n.x*85, y: entry.y + n.y*85, outside:true},
+    {x: entry.x, y: entry.y, opening: entry},
+    ...pointsThroughRooms(randomRoomWalk(inner, targetRoom, detours || 0)),
+  ];
+}
 /** Route for somebody already inside: room to room, never leaving the building. */
-function pathBetween(fromRoom, toRoom){
-  const a = roomById(fromRoom);
-  const pts = [{x: roomCx(a), y: roomCy(a)}];
-  for (const s of (bfs(fromRoom, toRoom) || [])){
-    pts.push({x:s.door.x, y:s.door.y, opening:s.door});
-    const r = roomById(s.room);
-    pts.push({x: roomCx(r), y: roomCy(r)});
-  }
-  return pts;
+function pathBetween(fromRoom, toRoom, detours){
+  return pointsThroughRooms(randomRoomWalk(fromRoom, toRoom, detours || 0));
 }
 
 function makeActor(kind, pts, opts={}){
@@ -1028,6 +1387,8 @@ function deepestFrom(startRoom){
 function autoScenarios(){
   const out = [];
   if (!ROOMS.length) return out;
+  const home = (PLAN.kind || 'home') === 'home';
+  const who = home ? 'Resident' : 'Employee';
   // an exterior archway is just a hole in the wall — the easiest way in of all
   const extDoors = DOORS.filter(d => d.ext && d.b);
   const extWins  = WINDOWS.filter(w => w.ext && w.b);
@@ -1044,8 +1405,8 @@ function autoScenarios(){
       second:{entry:extWins[extWins.length-1].id, target:deepestFrom(extWins[extWins.length-1].b)}});
   const front = realDoors[0] || extDoors[0];
   if (front)
-    out.push({id:'resident', name:'Resident comes home', kind:'resident',
-      entry:front.id, target:deepestFrom(front.b)});
+    out.push({id:'resident', name: home ? 'Resident comes home' : 'Employee arrives after hours',
+      kind:'resident', who, entry:front.id, target:deepestFrom(front.b)});
 
   // the two rooms furthest apart in the graph, for the walk-around test
   if (ROOMS.length > 1){
@@ -1059,10 +1420,10 @@ function autoScenarios(){
         if (score > bd){ bd = score; pair = [a, b]; }
       }
     }
-    if (pair) out.push({id:'night', name:`Resident — ${pair[0].name} to ${pair[1].name}`,
-                        kind:'indoor', from:pair[0].id, to:pair[1].id});
+    if (pair) out.push({id:'night', name:`${who} — ${pair[0].name} to ${pair[1].name}`,
+                        kind:'indoor', who, from:pair[0].id, to:pair[1].id});
   }
-  out.push({id:'pet', name:'Pet roams (false alarm test)', kind:'pet'});
+  out.push({id:'pet', name: home ? 'Pet roams (false alarm test)' : 'Small animal (false alarm test)', kind:'pet'});
   const fireRoom = ROOMS.reduce((a,b)=> a.w*a.h >= b.w*b.h ? a : b);
   out.push({id:'fire', name:`Fire in the ${fireRoom.name}`, kind:'fire', room:fireRoom.id});
   return out;
@@ -1100,22 +1461,25 @@ function runSim(){
   }
   S.sim.scenario = sc;
   S.sim.running = true; S.sim.t = 0;
-  S.sim.armedAs = S.mode === 'DISARMED' ? null : S.armMode;
+  const armedPart = S.parts.find(p=>p.mode !== 'DISARMED');
+  S.sim.armedAs = armedPart ? armedPart.armMode : null;
   document.getElementById('bPause').disabled = false;
   document.getElementById('bRun').textContent = '■ Stop';
   addLog(`▶ Scenario: ${sc.name}`,'info');
-  if (S.mode==='DISARMED' && !['fire','resident','indoor'].includes(sc.kind))
+  if (!armedPart && !['fire','resident','indoor'].includes(sc.kind))
     addLog('System is DISARMED — nothing will be reported','warn');
 
   if (sc.kind === 'indoor'){
-    // somebody who is already in the house, moving between rooms
-    const a = makeActor('resident', pathBetween(sc.from, sc.to), {speed:66});
-    addLog(`Resident sets off from the ${roomById(sc.from).name}`,'info');
+    // somebody who is already inside, taking a different route through the house each run
+    const who = sc.who || 'Resident';
+    const a = makeActor('resident', pathBetween(sc.from, sc.to, detourCount(1, 3)),
+                         {speed:66 + Math.random()*10});
+    addLog(`${who} sets off from the ${roomById(sc.from).name}`,'info');
     a.onOpening = (ac, o) => { o.open = true; o.openT = 2.2; };
     a.onEnd = ac => {
       if (ac.phase !== 'in') return;
       ac.phase = 'done';
-      addLog(`Resident reached the ${roomById(sc.to).name}`, S.alarm ? 'warn' : 'ok');
+      addLog(`${who} reached the ${roomById(sc.to).name}`, S.alarm ? 'warn' : 'ok');
       ac.dwell = 4;
       ac.onDwell = x => { if (x.dwell <= 0){ x.alive = false; endSim(); } };
     };
@@ -1130,20 +1494,12 @@ function runSim(){
     return;
   }
   if (sc.kind === 'pet'){
-    // tour of up to five rooms, starting wherever the pet was asleep
-    const tour = ROOMS.map(r=>r.id).slice(0, 5);
-    const start = tour[tour.length-1];
-    const pts = [{x:roomCx(roomById(start)), y:roomCy(roomById(start))}];
-    let cur = start;
-    for (const r of tour){
-      for (const s of (bfs(cur, r) || [])){
-        pts.push({x:s.door.x, y:s.door.y, opening:s.door});
-        const rr = roomById(s.room); pts.push({x:roomCx(rr), y:roomCy(rr)});
-      }
-      cur = r;
-    }
+    // the pet wakes up somewhere random and wanders a few rooms before settling
+    const start = ROOMS[Math.floor(Math.random()*ROOMS.length)].id;
+    const target = ROOMS[Math.floor(Math.random()*ROOMS.length)].id;
+    const pts = pathBetween(start, target, detourCount(2, 4));
     if (pts.length < 2){ endSim(); return; }
-    const a = makeActor('pet', pts, {speed:62, small:true});
+    const a = makeActor('pet', pts, {speed:58 + Math.random()*10, small:true});
     let laps = 0;
     a.onEnd = x => { if (++laps >= 1){ x.alive = false; endSim(); } else x.i = 1; };
     S.sim.actors.push(a);
@@ -1152,8 +1508,13 @@ function runSim(){
 
   const spawn = (entryId, targetId, kind) => {
     const entry = byId(entryId);
-    const pts = pathFromOutside(entry, targetId);
-    const a = makeActor(kind, pts, {speed: kind==='resident'?70:84});
+    const entryContact = S.devices.find(d=>d.attachedTo===entryId);
+    // intruders creep through a couple of extra rooms on the way in; residents
+    // take a more direct but still varied route
+    const detours = kind === 'intruder' ? detourCount(1, 3) : detourCount(0, 2);
+    const pts = pathFromOutside(entry, targetId, detours);
+    const base = kind === 'resident' ? 70 : 84;
+    const a = makeActor(kind, pts, {speed: base + Math.random()*14});
     a.entryOpening = entry;
     a.targetRoom = targetId;
     a.onOpening = (ac, o) => {
@@ -1188,12 +1549,17 @@ function runSim(){
       }
     };
     if (kind === 'resident'){
+      const residentPart = entryContact ? partOf(entryContact).id : null;
       a.onEnd = ac => {
         if (ac.phase === 'in'){
           ac.phase='done';
           const kp = S.devices.find(d=>d.type==='keypad');
-          if (S.mode==='ENTRY' || S.mode==='ARMED' || S.mode==='EXIT'){
-            if (kp) disarm('resident at keypad');
+          const home = residentPart ? partById(residentPart) : null;
+          // only the area the resident walked into needs disarming
+          const live = home ? home.mode !== 'DISARMED'
+                            : S.parts.some(p=>p.mode !== 'DISARMED');
+          if (live){
+            if (kp) disarm('resident at keypad', residentPart ? [residentPart] : undefined);
             else addLog('Resident has no keypad to disarm at!','warn');
           }
           ac.dwell = 4;
@@ -1343,31 +1709,44 @@ function loop(now){
 
   sensorsTick(dt);
 
-  // countdowns
-  if (S.countdown > 0 && (S.mode==='EXIT' || S.mode==='ENTRY')){
-    const before = Math.ceil(S.countdown);
-    S.countdown -= dt;
-    const after = Math.ceil(S.countdown);
-    if (after !== before && after >= 0){
-      const fast = S.countdown < 10;
-      Audio_.blip(S.mode==='ENTRY'? (fast?1100:760) : 620, .06,'square',.05);
-      if (fast && S.mode==='ENTRY') setTimeout(()=>Audio_.blip(1100,.05,'square',.04),250);
+  // countdowns and alarms, per partition
+  let statusDirty = false, partsDirty = false;
+  for (const p of S.parts){
+    if (p.countdown > 0 && (p.mode==='EXIT' || p.mode==='ENTRY')){
+      const before = Math.ceil(p.countdown);
+      p.countdown -= dt;
+      const after = Math.ceil(p.countdown);
+      if (after !== before && after >= 0){
+        const fast = p.countdown < 10;
+        Audio_.blip(p.mode==='ENTRY'? (fast?1100:760) : 620, .06,'square',.05);
+        if (fast && p.mode==='ENTRY') setTimeout(()=>Audio_.blip(1100,.05,'square',.04),250);
+      }
+      if (p.countdown <= 0){
+        p.countdown = 0;
+        if (p.mode==='EXIT'){
+          p.mode='ARMED';
+          addLog(`Armed ${String(p.armMode).toUpperCase()}${S.parts.length>1?' — '+p.name:''}`,'ok');
+          Audio_.blip(880,.2,'sine',.08);
+        } else {
+          triggerAlarm('Entry delay expired', p);
+          p.mode='ARMED';
+        }
+        partsDirty = true;
+      }
+      statusDirty = true;
     }
-    if (S.countdown <= 0){
-      S.countdown = 0;
-      if (S.mode==='EXIT'){ S.mode='ARMED'; addLog(`Armed ${S.armMode.toUpperCase()}`,'ok'); Audio_.blip(880,.2,'sine',.08); }
-      else { triggerAlarm('Entry delay expired'); S.mode='ARMED'; }
+    if (p.alarm){
+      p.alarmT += dt;
+      if (!p.dispatched && p.alarmT > 8){
+        p.dispatched = true;
+        addLog(`Monitoring centre notified — police dispatched${S.parts.length>1?' ('+p.name+')':''}`,'alarm');
+      }
+      statusDirty = true;
     }
-    renderStatus();
   }
-
-  if (S.alarm){
-    S.alarmT += dt;
-    if (!S.dispatched && S.alarmT > 8){
-      S.dispatched = true;
-      addLog('Monitoring centre notified — police dispatched','alarm');
-    }
-  }
+  syncGlobals();
+  if (statusDirty) renderStatus();
+  if (partsDirty) renderParts();
 
   draw();
   requestAnimationFrame(loop);
@@ -1633,11 +2012,8 @@ function glyph(type){
       g.strokeRect(-6.5,-9,13,18);
       for (const y of [-4.5,0,4.5]) for (const x of [-3.2,0,3.2]){ g.beginPath(); g.arc(x,y,1,0,TAU); g.fill(); }
       break;
-    case 'doorC':
+    case 'contact':
       g.fillRect(-7,-6,5,12); g.fillRect(2,-6,5,12); break;
-    case 'winC':
-      g.strokeRect(-7,-6,5,12); g.strokeRect(2,-6,5,12);
-      g.beginPath(); g.moveTo(-2,0); g.lineTo(2,0); g.stroke(); break;
     case 'motion':
       g.beginPath(); g.arc(-6,0,2,0,TAU); g.fill();
       for (let i=1;i<=3;i++){ g.beginPath(); g.arc(-6,0,i*3.4,-0.85,0.85); g.stroke(); }
@@ -1659,6 +2035,12 @@ function glyph(type){
       g.beginPath(); g.arc(0,0,1.8,0,TAU); g.fill();
       for (let i=0;i<6;i++){ const a=i*TAU/6; g.beginPath();
         g.moveTo(Math.cos(a)*4.2,Math.sin(a)*4.2); g.lineTo(Math.cos(a)*6.2,Math.sin(a)*6.2); g.stroke(); }
+      break;
+    case 'panic':
+      g.beginPath(); g.arc(0,0,8,0,TAU); g.stroke();
+      g.beginPath(); g.arc(0,0,3.2,0,TAU); g.fill();
+      for (let i=0;i<4;i++){ const a=i*TAU/4 + Math.PI/4; g.beginPath();
+        g.moveTo(Math.cos(a)*10.5,Math.sin(a)*10.5); g.lineTo(Math.cos(a)*13,Math.sin(a)*13); g.stroke(); }
       break;
   }
 }
@@ -1774,7 +2156,7 @@ function renderPalette(){
     const c = CATALOG[t];
     const maxed = c.max && countOf(t) >= c.max;
     const n = countOf(t);
-    return `<div class="pitem${maxed?' maxed':''}" data-type="${t}" title="${c.desc}">
+    return `<div class="pitem${maxed?' maxed':''}" data-type="${t}" title="${escHtml(c.desc + ' — ' + specBrief(t))}">
       <div class="ic">${svgIcon(t)}</div>
       <div style="flex:1;min-width:0">
         <div class="nm">${c.name}</div>
@@ -1788,10 +2170,9 @@ function renderPalette(){
       ev.preventDefault();
       const type = p.dataset.type;
       DRAG = {kind:'new', type, preview:null};
-      ghost.style.display='block';
-      ghost.innerHTML = `<span style="color:${CATALOG[type].color}">●</span> ${CATALOG[type].name}`;
-      moveGhost(ev);
-      document.getElementById('hint').textContent = 'Drop it where you want it';
+      showDeviceGhost(type, CATALOG[type].name, ev);
+      showDeviceHint(type, CATALOG[type].name);
+      document.getElementById('hint').textContent += ' — drop it where you want it';
     });
   });
 }
@@ -1800,18 +2181,34 @@ function svgIcon(t){
   const P = {
     panel:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h6"/>',
     keypad:'<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="9.5" cy="8" r="1"/><circle cx="12" cy="8" r="1"/><circle cx="14.5" cy="8" r="1"/><circle cx="9.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/><circle cx="9.5" cy="16" r="1"/><circle cx="12" cy="16" r="1"/><circle cx="14.5" cy="16" r="1"/>',
-    doorC:'<rect x="3" y="7" width="7" height="10" rx="1.5"/><rect x="14" y="7" width="7" height="10" rx="1.5"/>',
-    winC:'<rect x="3" y="7" width="7" height="10" rx="1.5"/><rect x="14" y="7" width="7" height="10" rx="1.5"/><path d="M10 12h4"/>',
+    contact:'<rect x="3" y="7" width="7" height="10" rx="1.5"/><rect x="14" y="7" width="7" height="10" rx="1.5"/><path d="M10 12h4"/>',
     motion:'<circle cx="5" cy="12" r="1.8"/><path d="M9 8a6 6 0 0 1 0 8M13 5.5a10 10 0 0 1 0 13M17 3a14 14 0 0 1 0 18"/>',
     glass:'<circle cx="12" cy="12" r="8"/><path d="M6 8l5 4-3 3 4 3M11 12l6-3"/>',
     camera:'<rect x="2" y="7" width="12" height="10" rx="2"/><path d="M14 10l7-3v10l-7-3z"/><circle cx="7" cy="12" r="2"/>',
     siren:'<path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
     smoke:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.8"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/>',
+    panic:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',
   }[t];
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6"
     stroke-linecap="round" stroke-linejoin="round" style="overflow:visible">${P}</svg>`;
 }
 function moveGhost(ev){ ghost.style.left = ev.clientX+'px'; ghost.style.top = (ev.clientY-26)+'px'; }
+function specBrief(type){
+  const s = specOf(type);
+  return `${s.loop} loop${s.response!=='—' ? ' · '+s.response : ''}${s.listing!=='—' ? ' · '+s.listing : ''}`;
+}
+function deviceGhostHtml(type, label){
+  return `<span style="color:${CATALOG[type].color}">●</span> ${escHtml(label)}
+    <span class="gm">${escHtml(specBrief(type))}</span>`;
+}
+function showDeviceGhost(type, label, ev){
+  ghost.innerHTML = deviceGhostHtml(type, label);
+  ghost.style.display = 'block';
+  moveGhost(ev);
+}
+function showDeviceHint(type, label){
+  document.getElementById('hint').textContent = `${label} — ${specBrief(type)}`;
+}
 
 addEventListener('pointermove', ev=>{
   if (S.edit.on){ if (overCanvas(ev)) editPointerMove(canvasPos(ev)); else S.edit.hover = null; return; }
@@ -1829,14 +2226,20 @@ addEventListener('pointermove', ev=>{
     const p = canvasPos(ev);
     DRAG.moved = DRAG.moved || dist(p.x,p.y,DRAG.sx,DRAG.sy) > 4;
     const d = DRAG.dev;
+    const dragLabel = d.name || CATALOG[d.type].name;
     if (DRAG.moved){
+      showDeviceGhost(d.type, dragLabel, ev);
       if (!overCanvas(ev)){
         DRAG.preview = {type:d.type, x:DRAG.lastX, y:DRAG.lastY, valid:false, why:'Release to delete'};
+        document.getElementById('hint').textContent = 'Release off the plan to delete';
       } else {
         const v = validatePlacement(d.type, p.x, p.y, d.id);
         DRAG.lastX = p.x; DRAG.lastY = p.y;
         if (v.ok){ d.x = v.x; d.y = v.y; d.attachedTo = v.attach || null; S.coverGrid=null; DRAG.preview=null; }
         else DRAG.preview = {type:d.type, x:p.x, y:p.y, valid:false, why:v.why};
+        document.getElementById('hint').textContent = v.ok
+          ? `${dragLabel}${v.label?' at '+v.label:''} — ${specBrief(d.type)}`
+          : v.why;
       }
     }
   }
@@ -1884,6 +2287,7 @@ cv.addEventListener('pointerdown', ev=>{
   for (const d of S.devices){ const dd = dist(p.x,p.y,d.x,d.y); if (dd<hd){ hd=dd; hit=d; } }
   if (hit){
     S.sel = hit.id; renderInspector(); renderZones();
+    showDeviceHint(hit.type, devName(hit));
     DRAG = {kind:'move', dev:hit, sx:p.x, sy:p.y, lastX:hit.x, lastY:hit.y, moved:false};
   } else {
     S.sel = null; renderInspector(); renderZones();
@@ -1896,10 +2300,19 @@ cv.addEventListener('pointerdown', ev=>{
 function renderStatus(){
   const e = document.getElementById('status');
   let cls='disarmed', txt='DISARMED';
-  if (S.alarm){ cls='alarm'; txt='⚠ ALARM — '+Math.floor(S.alarmT)+'s'; }
-  else if (S.mode==='EXIT'){ cls='exit'; txt='EXIT DELAY '+Math.ceil(S.countdown)+'s'; }
-  else if (S.mode==='ENTRY'){ cls='entry'; txt='ENTRY DELAY '+Math.ceil(S.countdown)+'s'; }
-  else if (S.mode==='ARMED'){ cls='armed'; txt='ARMED '+S.armMode.toUpperCase(); }
+  const alarmP = S.parts.find(p=>p.alarm);
+  const entryP = S.parts.find(p=>p.mode==='ENTRY');
+  const exitP  = S.parts.find(p=>p.mode==='EXIT');
+  const armed  = S.parts.filter(p=>p.mode==='ARMED');
+  if (alarmP){ cls='alarm'; txt='⚠ ALARM — '+Math.floor(alarmP.alarmT)+'s'; }
+  else if (entryP){ cls='entry'; txt='ENTRY DELAY '+Math.ceil(entryP.countdown)+'s'; }
+  else if (exitP){ cls='exit'; txt='EXIT DELAY '+Math.ceil(exitP.countdown)+'s'; }
+  else if (armed.length){
+    cls='armed';
+    txt = S.parts.length > 1
+      ? `ARMED ${armed.length}/${S.parts.length}`
+      : 'ARMED '+String(armed[0].armMode).toUpperCase();
+  }
   e.className = cls; e.textContent = txt;
 }
 
@@ -1910,16 +2323,26 @@ function renderInspector(){
   if (!d){ host.innerHTML = '<div class="empty">No device selected. Click one on the plan.</div>'; return; }
   const c = CATALOG[d.type];
   const where = d.attachedTo ? byId(d.attachedTo).name : (roomAt(d.x,d.y)||{name:'Outdoors'}).name;
+  const spec = specOf(d.type);
   let h = `<div class="devhead">
       <div class="ic">${svgIcon(d.type)}</div>
       <div><b>${c.name}</b><br><small>${where} · $${c.price}</small></div>
     </div>
-    <div style="color:var(--dim);font-size:11px;margin-bottom:8px">${c.desc}</div>`;
+    <div style="color:var(--dim);font-size:11px;margin-bottom:8px">${c.desc}</div>
+    <div class="devspec">
+      <div class="sr"><span>Loop type</span><b>${spec.loop}</b></div>
+      <div class="sr"><span>Response</span><b>${spec.response}</b></div>
+      <div class="sr"><span>Listing</span><b>${spec.listing}</b></div>
+      ${spec.note ? `<div class="note">${spec.note}</div>` : ''}
+    </div>`;
 
   if (d.zone){
     h += `<div class="row"><span class="k">Zone type</span>
       <select data-f="zone">${Object.entries(ZONE_LABEL).map(([k,v])=>
-        `<option value="${k}"${d.zone===k?' selected':''}>${v}</option>`).join('')}</select></div>`;
+        `<option value="${k}"${d.zone===k?' selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="row"><span class="k">Partition</span>
+      <select data-f="part">${S.parts.map(p=>
+        `<option value="${p.id}"${(d.part||S.parts[0].id)===p.id?' selected':''}>${escHtml(p.name)}</option>`).join('')}</select></div>`;
   }
   if (d.range){
     h += `<div class="row"><span class="k">Range</span><input type="range" data-f="range" min="60" max="400" step="10" value="${d.range}"><b>${d.range}</b></div>`;
@@ -1930,17 +2353,18 @@ function renderInspector(){
   }
   if (d.type==='keypad'){
     h += `<div class="row"><span class="k">Exit delay</span>
-        <input type="range" id="kExit" min="0" max="120" step="10" value="${S.exitDelay}"><b id="kExitV">${S.exitDelay}s</b></div>
-      <div style="color:var(--dim);font-size:10.5px;margin:-4px 0 8px">
-        Programmed at the keypad — applies to the whole system.
-        ${S.exitDelay ? 'How long you get to leave after arming.' : 'Zero: arming takes effect immediately.'}</div>`;
+        <input type="range" id="kExit" min="0" max="120" step="10" value="${S.exitDelay}"><b id="kExitV">${S.exitDelay}s</b></div>`;
   }
   if (d.type==='motion')
     h += `<div class="row"><span class="k">Pet immunity</span><input type="checkbox" data-f="petImmune"${d.petImmune?' checked':''}></div>`;
   if (d.type==='camera')
     h += `<div class="row"><span class="k">AI person detection</span><input type="checkbox" data-f="aiDetect"${d.aiDetect?' checked':''}></div>`;
-  if (d.type==='doorC'||d.type==='winC')
+  if (d.type==='contact')
     h += `<div class="row"><span class="k">Chime when disarmed</span><input type="checkbox" data-f="chime"${d.chime?' checked':''}></div>`;
+  if (d.type==='panic')
+    h += `<div style="color:var(--dim);font-size:10.5px;margin:-3px 0 8px">
+        A hold-up button. Pressing it raises an alarm instantly, armed or not.</div>
+      <div class="row"><button class="btn danger" data-act="panic" style="flex:1">🚨 Press panic button</button></div>`;
   if (d.zone)
     h += `<div class="row"><span class="k">Bypass this zone</span><input type="checkbox" data-f="bypassed"${d.bypassed?' checked':''}></div>`;
 
@@ -1967,6 +2391,8 @@ function renderInspector(){
       S.exitDelay ? `Exit delay set to ${S.exitDelay}s at the keypad`
                   : 'Exit delay switched off at the keypad — arming is instant', 'info'));
   }
+  const panicBtn = host.querySelector('[data-act=panic]');
+  if (panicBtn) panicBtn.addEventListener('click', ()=>pressPanic(d));
   host.querySelector('[data-act=del]').addEventListener('click', ()=>removeDevice(d.id));
 }
 
@@ -1982,29 +2408,126 @@ function setExitDelay(v){
   save();
 }
 
+function partState(p){
+  if (p.alarm) return {txt:'ALARM', cls:'alarm'};
+  if (p.mode==='ENTRY') return {txt:'ENTRY', cls:'on'};
+  if (p.mode==='EXIT')  return {txt:'EXIT',  cls:'on'};
+  if (p.mode==='ARMED') return {txt:p.armMode==='home'?'HOME':'AWAY', cls:'on'};
+  return {txt:'OFF', cls:''};
+}
 function renderZones(){
   const host = document.getElementById('zones');
   const list = S.devices.filter(d=>d.zone);
   document.getElementById('zcount').textContent = list.length;
   if (!list.length){ host.innerHTML = '<div class="empty">No sensors installed.</div>'; return; }
-  host.innerHTML = list.map((d,i)=>{
-    const led = d.tripped ? 'trip' : d.bypassed ? 'byp' : '';
-    const act = zoneActive(d);
-    return `<div class="zone${d.id===S.sel?' sel':''}" data-id="${d.id}">
-      <span class="led ${led}" style="${act?'':'opacity:.3'}"></span>
-      <span class="zn">${String(i+1).padStart(2,'0')} ${devName(d)}</span>
-      <span class="zt">${d.zone}</span></div>`;
+  let n = 0;
+  host.innerHTML = S.parts.map(p=>{
+    const items = list.filter(d=>partOf(d)===p);
+    if (!items.length) return '';
+    const s = partState(p);
+    return `<div class="zgrp${p.id===S.activePart?' active':''}" data-id="${p.id}">
+        ${escHtml(p.name)}<span class="pstate ${s.cls}">${s.txt}</span></div>`
+      + items.map(d=>{
+        n++;
+        const led = d.tripped ? 'trip' : d.bypassed ? 'byp' : '';
+        const act = zoneActive(d);
+        return `<div class="zone${d.id===S.sel?' sel':''}" data-id="${d.id}">
+          <span class="led ${led}" style="${act?'':'opacity:.3'}"></span>
+          <span class="zn">${String(n).padStart(2,'0')} ${devName(d)}</span>
+          <span class="zt">${d.zone}</span></div>`;
+      }).join('');
   }).join('');
   host.querySelectorAll('.zone').forEach(z=>z.addEventListener('click',()=>{
     S.sel = z.dataset.id; renderInspector(); renderZones();
   }));
+  host.querySelectorAll('.zgrp').forEach(g=>g.addEventListener('click',()=>{
+    S.activePart = g.dataset.id; save(); renderParts(); renderZones();
+  }));
 }
+
+/* ---- partition panel ---- */
+function renderParts(){
+  const host = document.getElementById('parts'); if (!host) return;
+  const pc = document.getElementById('pcount'); if (pc) pc.textContent = S.parts.length;
+  host.innerHTML = S.parts.map(p=>{
+    const s = partState(p);
+    return `<div class="part${p.id===S.activePart?' active':''}" data-id="${p.id}">
+      <div class="prow">
+        <span class="pname" title="Click to rename">${escHtml(p.name)}</span>
+        <span class="pstate ${s.cls}">${s.txt}</span>
+      </div>
+      <div class="pacts">
+        <button class="pbtn" data-arm="home" data-id="${p.id}" title="Arm the perimeter of this partition">Home</button>
+        <button class="pbtn" data-arm="away" data-id="${p.id}" title="Arm everything in this partition">Away</button>
+        <button class="pbtn" data-off="1" data-id="${p.id}">Off</button>
+        ${S.parts.length>1?`<button class="pdel" data-del="${p.id}" title="Delete partition">×</button>`:''}
+      </div></div>`;
+  }).join('') + `<button class="btn" id="addPart" style="width:100%;margin-top:6px">＋ Add partition</button>`;
+
+  host.querySelectorAll('.part').forEach(el=>el.addEventListener('click', ev=>{
+    if (ev.target.closest('button') || ev.target.closest('input')) return;
+    S.activePart = el.dataset.id; save(); renderParts(); renderZones();
+  }));
+  host.querySelectorAll('.pname').forEach(el=>el.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    const part = partById(el.closest('.part').dataset.id); if (!part) return;
+    const inp = document.createElement('input');
+    inp.className = 'pnameInput'; inp.value = part.name;
+    el.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const commit = ()=>{
+      if (done) return; done = true;
+      part.name = inp.value.trim() || part.name;
+      save(); renderParts(); renderZones(); renderInspector();
+    };
+    inp.addEventListener('blur', commit, {once:true});
+    inp.addEventListener('keydown', e=>{
+      if (e.key==='Enter'){ e.preventDefault(); inp.blur(); }
+      if (e.key==='Escape'){ e.preventDefault(); inp.value = part.name; inp.blur(); }
+    });
+  }));
+  host.querySelectorAll('[data-arm]').forEach(b=>b.addEventListener('click', ev=>{
+    ev.stopPropagation(); Audio_.init(); arm(b.dataset.arm, [b.dataset.id]);
+  }));
+  host.querySelectorAll('[data-off]').forEach(b=>b.addEventListener('click', ev=>{
+    ev.stopPropagation(); Audio_.init(); disarm('keypad', [b.dataset.id]);
+  }));
+  host.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click', ev=>{
+    ev.stopPropagation(); deletePartition(b.dataset.del);
+  }));
+  const add = host.querySelector('#addPart');
+  if (add) add.onclick = addPartition;
+}
+
+function addPartition(){
+  const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+  let n = S.parts.length + 1, name;
+  do { name = 'Partition ' + n++; } while (S.parts.some(p=>p.name === name));
+  S.parts.push({id, name, mode:'DISARMED', armMode:null,
+                countdown:0, alarm:false, alarmT:0, dispatched:false});
+  S.activePart = id;
+  addLog(`Added partition ${name} — new devices go here`,'ok');
+  syncGlobals(); save(); renderParts(); renderZones(); renderInspector();
+}
+function deletePartition(id){
+  if (S.parts.length <= 1) return;
+  const p = partById(id); if (!p) return;
+  if (p.mode !== 'DISARMED' || p.alarm) disarm('partition deleted', [id]);
+  S.parts = S.parts.filter(x=>x.id !== id);
+  const fallback = S.parts[0];
+  let moved = 0;
+  for (const d of S.devices) if (d.part === id){ d.part = fallback.id; moved++; }
+  if (S.activePart === id) S.activePart = fallback.id;
+  addLog(`Deleted partition ${p.name}${moved ? ` — ${moved} device${moved>1?'s':''} moved to ${fallback.name}` : ''}`,'warn');
+  syncGlobals(); save(); renderParts(); renderZones(); renderInspector(); renderStatus();
+}
+
 setInterval(()=>{ if (S.devices.some(d=>d.zone)) renderZones(); }, 400);
 
 function renderLog(){
   const el = document.getElementById('log');
   el.innerHTML = log.slice(-120).map(l=>
-    `<div><span class="t">${mmss(l.t)}</span><span class="${l.kind}">${l.text}</span></div>`).join('');
+    `<div><span class="t">${mmss(l.t)}</span><span class="${l.kind}">${escHtml(l.text)}</span></div>`).join('');
   el.scrollTop = el.scrollHeight;
 }
 
@@ -2029,15 +2552,15 @@ const PRESETS = {
     name:'Budget — perimeter only',
     devs:[
       ['panel', 500,425],['keypad', 95,418],
-      ['doorC', 40,425],['doorC', 580,40],['doorC', 830,380],
+      ['contact', 40,425],['contact', 580,40],['contact', 830,380],
       ['motion', 480,420],['siren', 500,392],
     ]},
   recommended: {
     name:'Recommended',
     devs:[
       ['panel', 500,425],['keypad', 100,418],
-      ['doorC', 40,425],['doorC', 580,40],['doorC', 960,210],['doorC', 830,380],
-      ['winC', 40,200],['winC', 150,40],['winC', 960,570],['winC', 420,660],
+      ['contact', 40,425],['contact', 580,40],['contact', 960,210],['contact', 830,380],
+      ['contact', 40,200],['contact', 150,40],['contact', 960,570],['contact', 420,660],
       ['glass', 220,120],['glass', 500,560],
       ['motion', 440,360],['motion', 90,400],['motion', 680,60],
       ['motion', 300,640],['motion', 600,640],['motion', 940,640],
@@ -2047,16 +2570,19 @@ const PRESETS = {
     ]},
   full: {
     name:'Everything covered',
-    devs:[
-      ['panel', 500,425],['keypad', 100,418],['keypad', 820,420],
-      ...DOORS.filter(d=>!d.arch).map(d=>['doorC', d.x, d.y]),
-      ...WINDOWS.map(w=>['winC', w.x, w.y]),
-      ['glass', 200,130],['glass', 600,120],['glass', 180,560],['glass', 500,560],['glass', 870,560],
-      ['motion', 420,350],['motion', 300,430],['motion', 700,430],['motion', 880,520],['motion', 650,120],['motion', 280,620],
-      ['camera', 70,70],['camera', 930,70],['camera', 70,640],['camera', 930,640],
-      ['siren', 500,392],['siren', 60,350],['siren', 940,350],
-      ['smoke', 580,300],['smoke', 500,440],['smoke', 200,560],['smoke', 250,200],
-    ]},
+    // built lazily: DOORS/WINDOWS are empty until the plan is loaded
+    get devs(){
+      return [
+        ['panel', 500,425],['keypad', 100,418],['keypad', 820,420],
+        ...DOORS.filter(d=>!d.arch).map(d=>['contact', d.x, d.y]),
+        ...WINDOWS.map(w=>['contact', w.x, w.y]),
+        ['glass', 200,130],['glass', 600,120],['glass', 180,560],['glass', 500,560],['glass', 870,560],
+        ['motion', 420,350],['motion', 300,430],['motion', 700,430],['motion', 880,520],['motion', 650,120],['motion', 280,620],
+        ['camera', 70,70],['camera', 930,70],['camera', 70,640],['camera', 930,640],
+        ['siren', 500,392],['siren', 60,350],['siren', 940,350],
+        ['smoke', 580,300],['smoke', 500,440],['smoke', 200,560],['smoke', 250,200],
+      ];
+    }},
 };
 function loadPreset(key){
   const p = PRESETS[key]; if (!p) return;
@@ -2066,7 +2592,7 @@ function loadPreset(key){
     if (!v.ok) continue;
     const d = makeDevice(t, v.x, v.y, v.attach);
     if (d.fov && d.fov < 359) d.angle = defaultAim(v.x, v.y);
-    if (t==='doorC' && (v.attach==='d_front'||v.attach==='d_gar')) d.zone='ENTRY';
+    if (t==='contact' && (v.attach==='d_front'||v.attach==='d_gar')) d.zone='ENTRY';
     if (t==='camera') d.aiDetect = key==='full';
     S.devices.push(d);
   }
@@ -2086,7 +2612,7 @@ function autoDesign(level){
     if (!v.ok) return null;
     const d = makeDevice(type, v.x, v.y, v.attach);
     if (d.fov && d.fov < 359) d.angle = defaultAim(v.x, v.y);
-    if (type==='doorC' && v.attach === (extDoors[0] && extDoors[0].id)) d.zone = 'ENTRY';
+    if (type==='contact' && v.attach === (extDoors[0] && extDoors[0].id)) d.zone = 'ENTRY';
     if (type==='camera') d.aiDetect = level === 'max';
     S.devices.push(d);
     return d;
@@ -2098,10 +2624,10 @@ function autoDesign(level){
   };
 
   if (hub){ place('panel', roomCx(hub), roomCy(hub)); place('keypad', roomCx(hub)+26, roomCy(hub)); }
-  for (const d of extDoors) place('doorC', d.x, d.y);
+  for (const d of extDoors) place('contact', d.x, d.y);
   if (level !== 'basic'){
-    for (const d of DOORS.filter(d=>!d.ext && !d.arch)) if (level==='max') place('doorC', d.x, d.y);
-    for (const w of WINDOWS) place('winC', w.x, w.y);
+    for (const d of DOORS.filter(d=>!d.ext && !d.arch)) if (level==='max') place('contact', d.x, d.y);
+    for (const w of WINDOWS) place('contact', w.x, w.y);
   }
   const motionRooms = level === 'basic' ? ROOMS.slice(0,1)
                     : level === 'good'  ? ROOMS.filter((_,i)=>i % 2 === 0)
@@ -2127,9 +2653,11 @@ function save(){
     localStorage.setItem(KEY, JSON.stringify({
       devices: S.devices.map(d=>({...d, tripped:0, latched:0, hold:0, seeing:0, route:undefined})),
       entryDelay:S.entryDelay, exitDelay:S.exitDelay,
+      partitions: S.parts.map(p=>({id:p.id, name:p.name})),
+      activePart: S.activePart,
       // only a plan you drew is worth storing; the default one lives in the file
       plan: isCustomPlan() ? {
-        name:PLAN.name, custom:true, scenarios:null,
+        name:PLAN.name, kind:PLAN.kind || 'home', custom:true, scenarios:null,
         rooms:   PLAN.rooms.map(r=>({id:r.id,name:r.name,x:r.x,y:r.y,w:r.w,h:r.h})),
         doors:   PLAN.doors.map(o=>({id:o.id,name:o.name,x:o.x,y:o.y,o:o.o,w:o.w,arch:!!o.arch})),
         windows: PLAN.windows.map(o=>({id:o.id,name:o.name,x:o.x,y:o.y,o:o.o,w:o.w})),
@@ -2149,16 +2677,39 @@ function load(){
       loadPlan({...o.plan, custom:true, scenarios:null});
       addLog(`Restored your own plan — ${ROOMS.length} rooms`,'ok');
     }
-  }catch(e){ loadPlan(clonePlan(DEFAULT_PLAN)); addLog('Saved plan was unreadable — using the default house','warn'); }
+  }catch(e){ loadPlan(clonePlan(DEFAULT_PLAN)); addLog('Saved plan was unreadable — using the House','warn'); }
   if (!PLAN) loadPlan(clonePlan(DEFAULT_PLAN));
 
   S.entryDelay = o.entryDelay ?? 30; S.exitDelay = o.exitDelay ?? 60;
+
+  // partitions come back before devices — a device refers to its partition
+  if (Array.isArray(o.partitions) && o.partitions.length){
+    S.parts = o.partitions.map(p=>({id:p.id, name:p.name || 'Partition', mode:'DISARMED', armMode:null,
+      countdown:0, alarm:false, alarmT:0, dispatched:false}));
+    S.activePart = (o.activePart && S.parts.some(p=>p.id===o.activePart)) ? o.activePart : S.parts[0].id;
+  } else {
+    // saves from before partitions existed start as a single House area
+    S.parts = [{id:'p1', name:'House', mode:'DISARMED', armMode:null,
+                countdown:0, alarm:false, alarmT:0, dispatched:false}];
+    S.activePart = 'p1';
+  }
+  const partIds = new Set(S.parts.map(p=>p.id));
+  if (!partIds.has(S.activePart)) S.activePart = S.parts[0].id;
+
   if (!o.devices || !o.devices.length) return false;
   try{
-    S.devices = o.devices.map(d=>Object.assign(makeDevice(d.type,d.x,d.y,d.attachedTo), d,
-      {tripped:false,latched:false,hold:0,cool:0,seeing:false}));
+    S.devices = o.devices.map(d0=>{
+      // older saves split contacts into doorC / winC
+      const type = d0.type==='doorC' || d0.type==='winC' ? 'contact' : d0.type;
+      if (!CATALOG[type]) return null;
+      const d = Object.assign(makeDevice(type,d0.x,d0.y,d0.attachedTo), d0, {type,
+        tripped:false,latched:false,hold:0,cool:0,seeing:false});
+      if (!d.part || !partIds.has(d.part)) d.part = S.parts[0].id;
+      return d;
+    }).filter(Boolean);
   }catch(e){ S.devices = []; return false; }
   pruneDevices();                       // drop anything whose mounting point is gone
+  syncGlobals();
   return S.devices.length > 0;
 }
 
@@ -2168,6 +2719,7 @@ function load(){
 document.getElementById('bDisarm').onclick = ()=>{ Audio_.init(); disarm('keypad'); };
 document.getElementById('bHome').onclick  = ()=>{ Audio_.init(); arm('home'); };
 document.getElementById('bAway').onclick  = ()=>{ Audio_.init(); arm('away'); };
+document.getElementById('bPanic').onclick = ()=>{ Audio_.init(); pressAnyPanic(); };
 document.getElementById('bRun').onclick   = runSim;
 document.getElementById('bPause').onclick = ()=>{
   S.sim.paused = !S.sim.paused;
@@ -2222,17 +2774,18 @@ function showHelp(){
   openModal(`<h2>SST — security system simulator</h2>
   <div class="sub">Design an alarm system for the floor plan, arm it, then see whether it catches anyone.</div>
   <div class="helpgrid">
-    <b>1. Build</b><div>Drag devices from the left panel onto the plan. Door and window contacts snap to the nearest door or window. Click a placed device to configure it; drag it off the plan to delete it.</div>
+    <b>1. Build</b><div>Drag devices from the left panel onto the plan. Contacts snap to the nearest door or window; panic buttons go inside a room and are always live. Click a placed device to configure it and see its loop type (EOL/DEOL), response time and listing; the same details follow the cursor while you drag it. Drag a device off the plan to delete it.</div>
     <b>2. Zones</b><div><b>Perimeter</b> alarms instantly. <b>Entry/Exit</b> starts the entry countdown so a resident can reach the keypad. <b>Interior follower</b> only alarms if no entry delay is running — and is ignored in Arm&nbsp;Home. <b>24-hour</b> is always live, even disarmed.</div>
     <b>3. Arm</b><div><b>Arm Home</b> watches the perimeter only, so people can move inside. <b>Arm Away</b> watches everything.</div>
-    <b>4. Simulate</b><div>Pick a scenario and press Run. You get a scored report at the end.</div>
-    <b>5. Your own plan</b><div>Press <b>Blueprint</b> to draw the building instead of using the default house: drag out rooms, then click walls to add doors, archways and windows. Walls appear wherever rooms meet, and the scenario list is rebuilt from whatever you draw.</div>
+    <b>4. Partitions</b><div>A partition is a separately armable area — House, Garage, Shed. Assign each zone a partition in the inspector. The header buttons arm every partition; the buttons on each partition card arm just that area.</div>
+    <b>5. Simulate</b><div>Pick a scenario and press Run. You get a scored report at the end.</div>
+    <b>6. Your own plan</b><div>Press <b>Blueprint</b> to draw the building instead of using the House: drag out rooms, then click walls to add doors, archways and windows. Walls appear wherever rooms meet, and the scenario list is rebuilt from whatever you draw. The Blueprint panel also loads ready-made locations — Warehouse, Museum, Hospital, Office and Store.</div>
   </div>
   <div style="margin-top:14px;color:var(--dim);font-size:12px">
     <kbd>Del</kbd> remove selected &nbsp; <kbd>[</kbd> <kbd>]</kbd> rotate &nbsp; <kbd>C</kbd> coverage &nbsp;
-    <kbd>Space</kbd> pause &nbsp; <kbd>Esc</kbd> deselect<br>
+    <kbd>P</kbd> panic &nbsp; <kbd>Space</kbd> pause &nbsp; <kbd>Esc</kbd> deselect<br>
     In Blueprint mode: <kbd>S</kbd> select &nbsp; <kbd>R</kbd> room &nbsp; <kbd>D</kbd> door &nbsp;
-    <kbd>A</kbd> arch &nbsp; <kbd>W</kbd> window &nbsp; <kbd>E</kbd> erase
+    <kbd>A</kbd> arch &nbsp; <kbd>W</kbd> window &nbsp; <kbd>B</kbd> panic button &nbsp; <kbd>E</kbd> erase
   </div>
   <div class="acts"><button class="btn pri" onclick="closeModal()">Start designing</button></div>`);
 }
@@ -2244,6 +2797,9 @@ sExit.oninput  = ()=>setExitDelay(+sExit.value);
 
 addEventListener('keydown', e=>{
   if (/input|select|textarea/i.test(e.target.tagName)) return;
+  if (e.key.toLowerCase()==='p' && !e.ctrlKey && !e.metaKey && !e.altKey){
+    e.preventDefault(); Audio_.init(); pressAnyPanic(); return;
+  }
   if (S.edit.on){
     const sel = S.edit.sel;
     if ((e.key==='Delete'||e.key==='Backspace') && sel){
@@ -2251,7 +2807,7 @@ addEventListener('keydown', e=>{
       sel.kind==='room' ? deleteRoom(sel.id) : deleteOpening(sel.id);
     } else if (e.key==='Escape'){ S.edit.sel=null; renderEditPanel(); closeModal(); }
     else {
-      const k = {s:'select', r:'room', d:'door', a:'arch', w:'window', e:'erase'}[e.key.toLowerCase()];
+      const k = {s:'select', r:'room', d:'door', a:'arch', w:'window', b:'panic', e:'erase'}[e.key.toLowerCase()];
       if (k){ S.edit.tool = k; S.edit.sel = null; renderEditPanel(); }
     }
     return;
@@ -2277,6 +2833,7 @@ const EDIT_TOOLS = [
   {id:'door',   name:'Door',          hint:'Click a wall. Interior or exterior.'},
   {id:'arch',   name:'Archway',       hint:'Click a wall. An opening with no door — never alarms.'},
   {id:'window', name:'Window',        hint:'Click an exterior wall.'},
+  {id:'panic',  name:'Panic button',  hint:'Click inside a room. A panic button is a 24-hour hold-up zone, live even when disarmed.'},
   {id:'erase',  name:'Erase',         hint:'Click a room or an opening to delete it.'},
 ];
 const OPENING_W = {door:80, arch:120, window:80};
@@ -2470,6 +3027,11 @@ function editPointerDown(p){
     if (spot.blocked){ flash(spot.blocked); return; }
     addOpening(E.tool, spot); return;
   }
+  if (E.tool === 'panic'){
+    if (!roomAt(p.x, p.y)){ flash('Click inside a room'); return; }
+    placeDevice('panic', p.x, p.y);
+    return;
+  }
   if (E.tool === 'erase'){
     const hit = editHit(p.x, p.y);
     if (!hit){ flash('Nothing there'); return; }
@@ -2574,13 +3136,25 @@ function newPlan(){
   addLog('Blank plan — draw your first room','info');
   planChanged(null);
 }
-function useDefaultPlan(devices='keep'){
-  loadPlan(clonePlan(DEFAULT_PLAN));
-  if (devices === 'clear'){ S.devices = []; S.sel = null; }
-  else pruneDevices();
+function useLocation(key){
+  const loc = LOCATIONS[key] || LOCATIONS.house;
+  if (S.sim.running) runSim();
+  disarm('system');
+  const plan = clonePlan(loc);
+  plan.custom = key !== 'house';
+  plan.scenarios = plan.scenarios || null;
+  loadPlan(plan);
+  S.devices = []; S.sel = null; S.edit.sel = null; S.edit.drag = null;
+  // a freshly started system should take the name of its location
+  if (S.parts.length === 1){
+    const p = S.parts[0];
+    const generic = /^(House|Warehouse|Museum|Hospital|Office|Store)$/;
+    if (generic.test(p.name)) p.name = loc.partName || loc.name;
+  }
+  syncGlobals();
   refreshScenarioList();
-  addLog('Loaded the default house plan','ok');
-  renderEditPanel(); renderPalette(); renderZones(); renderInspector(); save();
+  addLog(`Loaded the ${loc.name} location`,'ok');
+  renderEditPanel(); renderPalette(); renderParts(); renderZones(); renderInspector(); save();
 }
 function refreshScenarioList(){
   const el = document.getElementById('scenario');
@@ -2596,15 +3170,22 @@ function renderEditPanel(){
   if (!S.edit.on) return;
   const host = document.getElementById('pal');
   const tool = EDIT_TOOLS.find(t=>t.id===S.edit.tool);
+  const locKey = Object.keys(LOCATIONS).find(k=>PLAN && PLAN.name===LOCATIONS[k].name) || 'house';
   host.innerHTML = EDIT_TOOLS.map(t=>
     `<div class="pitem${t.id===S.edit.tool?' act':''}" data-tool="${t.id}">
        <div class="ic">${TOOL_ICON[t.id]}</div>
        <div style="flex:1;min-width:0"><div class="nm">${t.name}</div></div>
      </div>`).join('')
     + `<div style="color:var(--dim);font-size:11px;margin-top:8px">${tool.hint}</div>
-       <div class="row" style="margin-top:12px;gap:6px">
+       <div class="row" style="margin-top:12px">
          <button class="btn" id="bNewPlan" style="flex:1">Blank plan</button>
-         <button class="btn" id="bDefPlan" style="flex:1">Default house</button>
+       </div>
+       <div class="row" style="margin-top:6px;gap:5px">
+         <select id="locPick" style="flex:1;min-width:0">
+           ${Object.entries(LOCATIONS).map(([k,v])=>
+             `<option value="${k}"${k===locKey?' selected':''}>${v.name}</option>`).join('')}
+         </select>
+         <button class="btn" id="bLoadLoc" title="Replace the plan and devices with this location">Load</button>
        </div>`;
   host.querySelectorAll('[data-tool]').forEach(el=>el.addEventListener('pointerdown', ev=>{
     ev.preventDefault(); ev.stopPropagation();
@@ -2613,9 +3194,11 @@ function renderEditPanel(){
   document.getElementById('bNewPlan').onclick = ()=>{
     confirmModal('Start from a blank plan?', 'Every room and every device will be removed.', 'Clear it', newPlan);
   };
-  document.getElementById('bDefPlan').onclick = ()=>{
-    confirmModal('Load the default house?', 'Your current plan and devices will be replaced.',
-      'Load it', ()=>useDefaultPlan('clear'));
+  document.getElementById('bLoadLoc').onclick = ()=>{
+    const key = document.getElementById('locPick').value;
+    const loc = LOCATIONS[key]; if (!loc) return;
+    confirmModal(`Load the ${loc.name}?`, 'Your current plan and devices will be replaced.',
+      'Load it', ()=>useLocation(key));
   };
   document.getElementById('palTitle').textContent = 'Blueprint';
   document.getElementById('cost').textContent = `${ROOMS.length} room${ROOMS.length===1?'':'s'}`;
@@ -2683,6 +3266,7 @@ const TOOL_ICON = (()=>{
     door:  s('<path d="M15 3v18H6V6z"/><circle cx="9" cy="12" r=".9" fill="#9fb0d0"/><path d="M15 21h4"/>'),
     arch:  s('<path d="M4 20V10a8 8 0 0 1 16 0v10"/>'),
     window:s('<rect x="3" y="5" width="18" height="14"/><path d="M12 5v14M3 12h18"/>'),
+    panic: s('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'),
     erase: s('<path d="M4 16l8-8 6 6-6 6H8z"/><path d="M3 21h18"/>'),
   };
 })();
@@ -2777,7 +3361,7 @@ sEntry.value=S.entryDelay;
 document.getElementById('vEntry').textContent = S.entryDelay+'s';
 setExitDelay(S.exitDelay);
 document.getElementById('bMute').classList.add('on');
-renderPalette(); renderInspector(); renderZones(); renderStatus(); renderLog();
+renderPalette(); renderInspector(); renderParts(); renderZones(); renderStatus(); renderLog();
 document.getElementById('hint').textContent = defaultHint();
 requestAnimationFrame(loop);
 (function(){
