@@ -165,6 +165,14 @@ body.editing .sec.settings,body.editing .sec.tips{display:none}
 .led.byp{background:var(--warn);box-shadow:0 0 7px var(--warn)}
 .zone .zn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zone .zt{color:var(--dim);font-size:9.5px;letter-spacing:.06em}
+.zone .zren{opacity:0;flex:0 0 auto;border:0;background:none;color:var(--dim);
+  font-size:11px;line-height:1;padding:0 1px;cursor:pointer}
+.zone:hover .zren,.zone.sel .zren,.zone .zren:focus{opacity:1}
+.zone .zren:hover{color:var(--txt)}
+.znameInput{
+  flex:1;min-width:0;background:#0e1220;border:1px solid #3f7fa8;border-radius:5px;
+  color:var(--txt);font:inherit;font-size:11.5px;padding:0 4px;height:20px;
+}
 
 /* ---------- partitions ---------- */
 #parts{display:flex;flex-direction:column;gap:6px}
@@ -928,11 +936,13 @@ function makeDevice(type, x, y, attach){
     tripped:false, hold:0, cool:0, seeing:false, name:null,
   };
 }
-function devName(d){
-  if (d.name) return d.name;
+function baseDevName(d){
   if (d.attachedTo && byId(d.attachedTo)) return byId(d.attachedTo).name;
   const r = roomAt(d.x, d.y);
   return CATALOG[d.type].name + ' — ' + (r ? r.name : 'Outdoors');
+}
+function devName(d){
+  return d.name || baseDevName(d);
 }
 const countOf = t => S.devices.filter(d=>d.type===t).length;
 const totalCost = () => S.devices.reduce((s,d)=>s+CATALOG[d.type].price,0);
@@ -2337,7 +2347,10 @@ function renderInspector(){
     </div>`;
 
   if (d.zone){
-    h += `<div class="row"><span class="k">Zone type</span>
+    h += `<div class="row"><span class="k">Zone name</span>
+      <input type="text" id="dName" maxlength="40" value="${escHtml(d.name||'')}"
+             placeholder="${escHtml(baseDevName(d))}"></div>
+      <div class="row"><span class="k">Zone type</span>
       <select data-f="zone">${Object.entries(ZONE_LABEL).map(([k,v])=>
         `<option value="${k}"${d.zone===k?' selected':''}>${v}</option>`).join('')}</select></div>
       <div class="row"><span class="k">Partition</span>
@@ -2384,6 +2397,18 @@ function renderInspector(){
       renderZones(); save();
     });
   });
+  const wasNamed = d.name || '';
+  const nm = host.querySelector('#dName');
+  if (nm){
+    nm.addEventListener('input', ()=>{
+      d.name = nm.value.trim() || null;
+      renderZones(); save();
+    });
+    nm.addEventListener('change', ()=>{
+      if ((nm.value.trim() || '') !== wasNamed)
+        addLog(d.name ? `Renamed zone — ${d.name}` : `Zone name reset — ${baseDevName(d)}`, 'info');
+    });
+  }
   const kx = host.querySelector('#kExit');
   if (kx){
     kx.addEventListener('input', ()=>setExitDelay(+kx.value));
@@ -2415,7 +2440,9 @@ function partState(p){
   if (p.mode==='ARMED') return {txt:p.armMode==='home'?'HOME':'AWAY', cls:'on'};
   return {txt:'OFF', cls:''};
 }
+let zoneRenaming = false;
 function renderZones(){
+  if (zoneRenaming) return;              // don't pull the inline editor out from under you
   const host = document.getElementById('zones');
   const list = S.devices.filter(d=>d.zone);
   document.getElementById('zcount').textContent = list.length;
@@ -2433,16 +2460,70 @@ function renderZones(){
         const act = zoneActive(d);
         return `<div class="zone${d.id===S.sel?' sel':''}" data-id="${d.id}">
           <span class="led ${led}" style="${act?'':'opacity:.3'}"></span>
-          <span class="zn">${String(n).padStart(2,'0')} ${devName(d)}</span>
+          <span class="zn" title="Double-click to rename">${String(n).padStart(2,'0')} ${escHtml(devName(d))}</span>
+          <button class="zren" data-ren="${d.id}" title="Rename zone" aria-label="Rename zone">✎</button>
           <span class="zt">${d.zone}</span></div>`;
       }).join('');
   }).join('');
   host.querySelectorAll('.zone').forEach(z=>z.addEventListener('click',()=>{
-    S.sel = z.dataset.id; renderInspector(); renderZones();
+    S.sel = z.dataset.id;
+    host.querySelectorAll('.zone').forEach(x=>x.classList.toggle('sel', x.dataset.id===S.sel));
+    renderInspector();
   }));
   host.querySelectorAll('.zgrp').forEach(g=>g.addEventListener('click',()=>{
     S.activePart = g.dataset.id; save(); renderParts(); renderZones();
   }));
+  host.querySelectorAll('.zren').forEach(b=>b.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    const d = S.devices.find(x=>x.id===b.dataset.ren);
+    const nm = b.closest('.zone').querySelector('.zn');
+    if (d && nm) startZoneRename(d, nm);
+  }));
+  host.querySelectorAll('.zn').forEach(el=>el.addEventListener('dblclick', ev=>{
+    ev.stopPropagation();
+    const d = S.devices.find(x=>x.id===el.closest('.zone').dataset.id);
+    if (d) startZoneRename(d, el);
+  }));
+}
+
+/** Inline rename for a zone. Clearing the name restores the derived label. */
+function startZoneRename(d, nameEl){
+  if (!d || zoneRenaming) return;
+  zoneRenaming = true;
+  S.sel = d.id;
+  renderInspector();
+  const inp = document.createElement('input');
+  inp.className = 'znameInput';
+  inp.value = d.name || '';
+  inp.placeholder = baseDevName(d);
+  inp.maxLength = 40;
+  inp.setAttribute('aria-label', 'Zone name');
+  nameEl.replaceWith(inp);
+  inp.focus(); inp.select();
+  inp.addEventListener('click', ev=>ev.stopPropagation());
+  inp.addEventListener('dblclick', ev=>ev.stopPropagation());
+  let done = false;
+  const finish = ()=>{
+    if (done) return; done = true;
+    const name = inp.value.trim();
+    const changed = name !== (d.name || '');
+    d.name = name || null;
+    zoneRenaming = false;
+    if (changed){
+      addLog(name ? `Renamed zone — ${name}` : `Zone name reset — ${baseDevName(d)}`, 'info');
+      save();
+    }
+    renderZones(); renderInspector();
+  };
+  inp.addEventListener('blur', finish, {once:true});
+  inp.addEventListener('keydown', e=>{
+    if (e.key === 'Enter'){ e.preventDefault(); inp.blur(); }
+    else if (e.key === 'Escape'){
+      e.preventDefault();
+      done = true; zoneRenaming = false;
+      renderZones(); renderInspector();
+    }
+  });
 }
 
 /* ---- partition panel ---- */
@@ -2775,7 +2856,7 @@ function showHelp(){
   <div class="sub">Design an alarm system for the floor plan, arm it, then see whether it catches anyone.</div>
   <div class="helpgrid">
     <b>1. Build</b><div>Drag devices from the left panel onto the plan. Contacts snap to the nearest door or window; panic buttons go inside a room and are always live. Click a placed device to configure it and see its loop type (EOL/DEOL), response time and listing; the same details follow the cursor while you drag it. Drag a device off the plan to delete it.</div>
-    <b>2. Zones</b><div><b>Perimeter</b> alarms instantly. <b>Entry/Exit</b> starts the entry countdown so a resident can reach the keypad. <b>Interior follower</b> only alarms if no entry delay is running — and is ignored in Arm&nbsp;Home. <b>24-hour</b> is always live, even disarmed.</div>
+    <b>2. Zones</b><div><b>Perimeter</b> alarms instantly. <b>Entry/Exit</b> starts the entry countdown so a resident can reach the keypad. <b>Interior follower</b> only alarms if no entry delay is running — and is ignored in Arm&nbsp;Home. <b>24-hour</b> is always live, even disarmed. Rename a zone from the Zones list (pencil or double-click) or the inspector; clear the name to restore the automatic label.</div>
     <b>3. Arm</b><div><b>Arm Home</b> watches the perimeter only, so people can move inside. <b>Arm Away</b> watches everything.</div>
     <b>4. Partitions</b><div>A partition is a separately armable area — House, Garage, Shed. Assign each zone a partition in the inspector. The header buttons arm every partition; the buttons on each partition card arm just that area.</div>
     <b>5. Simulate</b><div>Pick a scenario and press Run. You get a scored report at the end.</div>
