@@ -209,6 +209,8 @@ body.editing .sec.settings,body.editing .sec.tips{display:none}
 #log div{padding:1px 0;border-bottom:1px solid #1b2030;display:flex;gap:7px}
 #log .t{color:#5d6680;flex:0 0 42px}
 #log .info{color:#b9c3d8}
+.logclear{color:var(--sky);font:700 10px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;padding:2px 8px;border:1px solid #2b6f93;border-radius:999px;background:#1430407a;transition:.12s}
+.logclear:hover{color:#fff;background:#1b4258;border-color:#3f8fb8}
 #log .ok{color:var(--accent)}
 #log .warn{color:var(--warn)}
 #log .alarm{color:#ff7b7b;font-weight:700}
@@ -339,7 +341,7 @@ kbd{background:#222a3e;border:1px solid #39425f;border-bottom-width:2px;border-r
       <div id="zones"><div class="empty">No sensors installed.</div></div>
     </div>
     <div class="sec" style="flex:1;display:flex;flex-direction:column;padding:0;border:0;min-height:0">
-      <h3 style="padding:10px 11px 0;margin-bottom:4px">Event log</h3>
+      <h3 style="padding:10px 11px 0;margin-bottom:4px"><span>Event log</span><a href="#" class="logclear" id="bLogClear" title="Clear the event log">Clear</a></h3>
       <div id="log"></div>
     </div>
   </aside>
@@ -2854,6 +2856,11 @@ document.getElementById('bPreset').onclick = ()=>{
 };
 document.getElementById('bEdit').onclick = ()=>{ S.edit.on ? exitEdit() : enterEdit(); };
 document.getElementById('bHelp').onclick = showHelp;
+document.getElementById('bLogClear').addEventListener('click', e=>{
+  e.preventDefault();
+  log.length = 0;
+  renderLog();
+});
 
 function showHelp(){
   openModal(`<h2>SST — security system simulator</h2>
