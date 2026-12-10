@@ -40,7 +40,7 @@ so the design has a budget attached to it:
 | Camera | $129 | Records evidence. Only alarms if AI detection is switched on. |
 | Siren | $79 | Without one, an alarm is silent. |
 | Smoke Detector | $49 | 24-hour zone — fires even when the system is disarmed. |
-| Panic Button | $35 | Manual hold-up button. Press it in the inspector, or use the header Panic button / `P`; alarms instantly, armed or not. |
+| Panic Button | $35 | Manual hold-up button. Press it in the inspector, or use the header Panic button / `P`; it raises a silent alarm instantly, armed or not. |
 
 Contacts refuse to go anywhere except a door or window, and refuse to double up
 on one that is already covered. Room sensors have to be inside a room.
@@ -52,8 +52,10 @@ and window contacts become the single Contact type.
 
 ## Configure
 
-Click a device for the inspector: zone type, partition, range, field of view,
-aim, pet immunity, camera AI detection, door chime, and zone bypass. The
+Click a device for the inspector: zone name, zone type, partition, range, field
+of view, aim, pet immunity, camera AI detection, door chime, and zone bypass.
+Rename a zone in the inspector, or double-click its label in the Zones list;
+clear the name to return to the automatic label. The
 inspector also shows the loop type (EOL, DEOL, supervised or IP), response time
 and ULC listing, and the same summary follows the cursor while you drag a
 device onto the plan or move one around. Aim a sensor with the slider, by
@@ -119,6 +121,8 @@ Pick a scenario and press Run:
 In commercial locations, the resident scenarios are worded as employees and
 after-hours activity. Panic buttons are 24-hour zones: press the one in the
 inspector, the header **Panic** button, or `P` and the alarm starts immediately.
+It is a hold-up alarm, so the siren stays quiet, but the alarm state, status
+indicator and monitoring dispatch still work.
 
 Actors path-find room to room through the door graph, but their route is random
 each run: they take different doors, wander through side rooms and pause at
