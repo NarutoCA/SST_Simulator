@@ -276,7 +276,7 @@ kbd{background:#222a3e;border:1px solid #39425f;border-bottom-width:2px;border-r
   <div class="grp">
     <button class="btn" id="bCoverage">Coverage</button>
     <button class="btn on" id="bCones">Cones</button>
-    <button class="btn danger" id="bPanic" title="Press an installed panic button (P)">🚨 Panic</button>
+    <button class="btn danger" id="bPanic" title="Press an installed panic button — raises a silent alarm (P)">🚨 Panic</button>
     <button class="btn" id="bMute">🔊</button>
     <button class="btn" id="bEdit">Blueprint</button>
     <button class="btn" id="bPreset">Preset</button>
@@ -833,7 +833,7 @@ const CATALOG = {
   smoke:   {name:'Smoke Detector', price:49,  color:'#fb923c', place:'room', zone:'H24',
             range:250, fov:360, desc:'24-hour zone — fires even when disarmed.'},
   panic:   {name:'Panic Button',   price:35,  color:'#ef4444', place:'room', zone:'H24',
-            desc:'Manual hold-up button. Pressing it alarms immediately, armed or not.'},
+            desc:'Manual hold-up button. Pressing it raises a silent alarm immediately, armed or not.'},
 };
 const ORDER = ['panel','keypad','contact','motion','glass','camera','siren','smoke','panic'];
 
@@ -867,7 +867,7 @@ const S = {
   // A partition is a separately armable area (House, Garage, Shed…). Devices
   // with a zone belong to one; the panel, keypad and siren are system-wide.
   parts: [{id:'p1', name:'House', mode:'DISARMED', armMode:null,
-           countdown:0, alarm:false, alarmT:0, dispatched:false}],
+           countdown:0, alarm:false, alarmT:0, dispatched:false, silent:false}],
   activePart: 'p1',
   showCoverage:false, showCones:true, muted:false,
   edit: {on:false, tool:'select', sel:null, drag:null, hover:null},
@@ -1095,7 +1095,7 @@ function arm(mode, partIds){
   }
   for (const p of targets){
     p.armMode = mode;
-    p.alarm = false; p.alarmT = 0; p.dispatched = false;
+    p.alarm = false; p.alarmT = 0; p.dispatched = false; p.silent = false;
     if (S.exitDelay > 0){ p.mode='EXIT'; p.countdown = S.exitDelay; }
     else p.mode='ARMED';
   }
@@ -1112,7 +1112,7 @@ function disarm(byWhom='keypad', partIds){
   const wasAlarm = targets.some(p=>p.alarm);
   for (const p of targets){
     p.mode='DISARMED'; p.armMode=null; p.countdown=0;
-    p.alarm=false; p.alarmT=0; p.dispatched=false;
+    p.alarm=false; p.alarmT=0; p.dispatched=false; p.silent=false;
   }
   syncGlobals();
   if (!S.alarm) Audio_.sirenOff();
@@ -1121,13 +1121,15 @@ function disarm(byWhom='keypad', partIds){
   Audio_.blip(990,.1); setTimeout(()=>Audio_.blip(660,.14),110);
   renderStatus(); renderParts(); renderZones();
 }
-function triggerAlarm(reason, part){
+function triggerAlarm(reason, part, opts){
   const p = part || S.parts.find(x=>x.alarm || x.mode==='ARMED' || x.mode==='ENTRY' || x.mode==='EXIT') || S.parts[0];
   if (!p || p.alarm) return;
-  p.alarm = true; p.alarmT = 0; p.dispatched = false;
+  p.alarm = true; p.alarmT = 0; p.dispatched = false; p.silent = !!(opts && opts.silent);
   if (S.sim.alarmT===null && S.sim.running) S.sim.alarmT = S.sim.t;
   addLog(`*** ALARM *** ${reason}${S.parts.length>1 ? ' — '+p.name : ''}`,'alarm');
-  if (S.devices.some(d=>d.type==='siren')) Audio_.sirenOn();
+  const hasSiren = S.devices.some(d=>d.type==='siren');
+  if (p.silent) addLog('Silent alarm — siren suppressed', 'info');
+  else if (hasSiren) Audio_.sirenOn();
   else addLog('No siren installed — the alarm is silent','warn');
   syncGlobals(); renderStatus(); renderParts(); renderZones();
 }
@@ -1151,7 +1153,7 @@ function pressPanic(d, from='button'){
     addLog(`Panic pressed again — ${label}`,'alarm');
   } else {
     addLog(`${label} pressed${from==='header'?' at the panel':''}`,'alarm');
-    triggerAlarm(`${label} pressed`, p);
+    triggerAlarm(`${label} pressed`, p, {silent:true});
   }
   renderZones();
 }
@@ -1974,7 +1976,7 @@ function drawDevice(d){
     ctx.beginPath(); ctx.arc(0,0,16+p*7,0,TAU);
     ctx.fillStyle = `rgba(255,70,70,${0.35*(1-p)})`; ctx.fill();
   }
-  if (d.type==='siren' && S.alarm){
+  if (d.type==='siren' && S.parts.some(p=>p.alarm && !p.silent)){
     const p = (Math.sin(S.clock*12)+1)/2;
     ctx.beginPath(); ctx.arc(0,0,18+p*26,0,TAU);
     ctx.strokeStyle = `rgba(255,80,80,${0.55*(1-p)})`; ctx.lineWidth=3; ctx.stroke();
@@ -2376,7 +2378,8 @@ function renderInspector(){
     h += `<div class="row"><span class="k">Chime when disarmed</span><input type="checkbox" data-f="chime"${d.chime?' checked':''}></div>`;
   if (d.type==='panic')
     h += `<div style="color:var(--dim);font-size:10.5px;margin:-3px 0 8px">
-        A hold-up button. Pressing it raises an alarm instantly, armed or not.</div>
+        A hold-up button. Pressing it raises a silent alarm instantly, armed or not;
+        the siren stays quiet.</div>
       <div class="row"><button class="btn danger" data-act="panic" style="flex:1">🚨 Press panic button</button></div>`;
   if (d.zone)
     h += `<div class="row"><span class="k">Bypass this zone</span><input type="checkbox" data-f="bypassed"${d.bypassed?' checked':''}></div>`;
@@ -2585,7 +2588,7 @@ function addPartition(){
   let n = S.parts.length + 1, name;
   do { name = 'Partition ' + n++; } while (S.parts.some(p=>p.name === name));
   S.parts.push({id, name, mode:'DISARMED', armMode:null,
-                countdown:0, alarm:false, alarmT:0, dispatched:false});
+                countdown:0, alarm:false, alarmT:0, dispatched:false, silent:false});
   S.activePart = id;
   addLog(`Added partition ${name} — new devices go here`,'ok');
   syncGlobals(); save(); renderParts(); renderZones(); renderInspector();
@@ -2766,12 +2769,12 @@ function load(){
   // partitions come back before devices — a device refers to its partition
   if (Array.isArray(o.partitions) && o.partitions.length){
     S.parts = o.partitions.map(p=>({id:p.id, name:p.name || 'Partition', mode:'DISARMED', armMode:null,
-      countdown:0, alarm:false, alarmT:0, dispatched:false}));
+      countdown:0, alarm:false, alarmT:0, dispatched:false, silent:false}));
     S.activePart = (o.activePart && S.parts.some(p=>p.id===o.activePart)) ? o.activePart : S.parts[0].id;
   } else {
     // saves from before partitions existed start as a single House area
     S.parts = [{id:'p1', name:'House', mode:'DISARMED', armMode:null,
-                countdown:0, alarm:false, alarmT:0, dispatched:false}];
+                countdown:0, alarm:false, alarmT:0, dispatched:false, silent:false}];
     S.activePart = 'p1';
   }
   const partIds = new Set(S.parts.map(p=>p.id));
@@ -2816,7 +2819,8 @@ document.getElementById('bCones').onclick = e=>{
 document.getElementById('bMute').onclick = e=>{
   S.muted = !S.muted; e.target.textContent = S.muted ? '🔇' : '🔊';
   e.target.classList.toggle('on', !S.muted);
-  if (S.muted) Audio_.sirenOff(); else if (S.alarm) Audio_.sirenOn();
+  if (S.muted) Audio_.sirenOff();
+  else if (S.parts.some(p=>p.alarm && !p.silent)) Audio_.sirenOn();
 };
 document.getElementById('bClear').onclick = ()=>{
   if (!S.devices.length) return;
@@ -2855,7 +2859,7 @@ function showHelp(){
   openModal(`<h2>SST — security system simulator</h2>
   <div class="sub">Design an alarm system for the floor plan, arm it, then see whether it catches anyone.</div>
   <div class="helpgrid">
-    <b>1. Build</b><div>Drag devices from the left panel onto the plan. Contacts snap to the nearest door or window; panic buttons go inside a room and are always live. Click a placed device to configure it and see its loop type (EOL/DEOL), response time and listing; the same details follow the cursor while you drag it. Drag a device off the plan to delete it.</div>
+    <b>1. Build</b><div>Drag devices from the left panel onto the plan. Contacts snap to the nearest door or window; panic buttons go inside a room, are always live, and raise a silent alarm. Click a placed device to configure it and see its loop type (EOL/DEOL), response time and listing; the same details follow the cursor while you drag it. Drag a device off the plan to delete it.</div>
     <b>2. Zones</b><div><b>Perimeter</b> alarms instantly. <b>Entry/Exit</b> starts the entry countdown so a resident can reach the keypad. <b>Interior follower</b> only alarms if no entry delay is running — and is ignored in Arm&nbsp;Home. <b>24-hour</b> is always live, even disarmed. Rename a zone from the Zones list (pencil or double-click) or the inspector; clear the name to restore the automatic label.</div>
     <b>3. Arm</b><div><b>Arm Home</b> watches the perimeter only, so people can move inside. <b>Arm Away</b> watches everything.</div>
     <b>4. Partitions</b><div>A partition is a separately armable area — House, Garage, Shed. Assign each zone a partition in the inspector. The header buttons arm every partition; the buttons on each partition card arm just that area.</div>
